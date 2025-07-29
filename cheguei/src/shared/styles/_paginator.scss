@@ -1,0 +1,6 @@
+@use '@angular/material' as mat;
+
+:root {
+  @include mat.paginator-overrides((
+  ));
+}

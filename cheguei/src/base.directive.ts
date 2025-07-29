@@ -1,0 +1,250 @@
+import {Directive, Inject, inject, InjectionToken, OnInit} from '@angular/core';
+import {Router} from '@angular/router';
+import {MatDialog} from '@angular/material/dialog';
+import {ComponentType} from '@angular/cdk/overlay';
+import {BASE_URL} from './enviroment';
+import {HttpClient, HttpErrorResponse, HttpUserEvent} from '@angular/common/http';
+import {catchError, from, Observable, of, tap, throwError} from 'rxjs';
+import {ToastService} from './services/toast.service';
+import {StorageService} from './services/storage.service';
+import {Location} from '@angular/common';
+import {User} from './models/usuario';
+import {FormGroup} from '@angular/forms';
+import {PageEvent} from '@angular/material/paginator';
+
+export enum TYPE_EVENT {
+  POST = '1',
+  PATCH = '2',
+  GET = '3'
+}
+
+export interface OPTIONS {
+  getOnInit?: boolean;
+  hasEditPage?: boolean;
+
+  params?: object | string;
+}
+
+export const OPTIONS_TOKEN = new InjectionToken<OPTIONS>('BaseDirectiveOptions');
+
+
+@Directive({
+  selector: '[appBase]',
+  providers: [{
+    provide: OPTIONS_TOKEN,
+    useValue: {
+      getOnInit: false
+    }
+  }]
+})
+export abstract class BaseDirective<T = any> implements OnInit {
+
+  get Url(): string {
+    return '';
+  }
+
+  private initialConf: OPTIONS = {
+    getOnInit: false,
+    params: {},
+  }
+
+  private baseDialog: MatDialog = inject(MatDialog)
+
+  private http: HttpClient = inject(HttpClient)
+
+  public typeEvent: string = TYPE_EVENT.GET;
+
+  public data: any;
+
+  public router: Router = new Router();
+
+  public activateRoute: string = this.router.url;
+
+  public toastService: ToastService = inject(ToastService);
+
+  public storage: StorageService = inject(StorageService);
+
+  public location: Location = inject(Location);
+
+  public userJson = this.storage.get('user', null);
+
+  public user: User = this.userJson ? JSON.parse(this.userJson) as User : null;
+
+  public fbGroup: FormGroup = new FormGroup({})
+
+  public get dataSource(): T[] {
+    return this.data?.['results'] as T[];
+  }
+
+  private get fullUrl(): string {
+    return BASE_URL + this.Url;
+  }
+
+  private baseDialogConf = {
+    width: '540px',
+    height: '530px',
+  }
+
+  protected constructor(@Inject(OPTIONS_TOKEN) protected conf: OPTIONS = this.initialConf) {
+    this.checkEventType();
+  }
+
+  private checkEventType(): void {
+    if (this.activateRoute.includes('new')) {
+      this.typeEvent = TYPE_EVENT.POST
+    } else if (!this.activateRoute.includes('new') && this.conf.hasEditPage) {
+      this.typeEvent = TYPE_EVENT.PATCH
+    }
+  }
+
+  public pageChanged(event: PageEvent){
+    const params = {
+      'offset': event.pageIndex,
+      'limit': event.pageSize,
+    }
+    this.getHttp(params).subscribe((r: T) => this.data = r)
+  }
+
+  public navigateTo(route: string): void {
+    this.router.navigate([route]).then();
+  }
+
+  public ngOnInit(): void {
+    if (this.conf.getOnInit) this.getHttp(this.conf.params).subscribe(r => this.data = r);
+    if (this.typeEvent == TYPE_EVENT.PATCH && this.conf.hasEditPage) this.updateFG()
+  }
+
+  private updateFG(): void {
+    const id: string = this.activateRoute.split('/').pop()
+    this.getHttp({id}).subscribe(r => {
+      this.data = r
+      this.fbGroup.patchValue(r)
+    });
+  }
+
+  public openDialog(dialog: ComponentType<any>, conf: {} = this.baseDialogConf) {
+    const dialogConfig = {...this.baseDialogConf, ...conf};
+    this.baseDialog.open(dialog, dialogConfig);
+  }
+
+  private serializerParams(params: any): string {
+    if (!params || typeof params === 'string') {
+      return params;
+    }
+
+    const pathSegments: string[] = [];
+    const queryParams: string[] = [];
+
+    const sortedEntries = Object.entries(params).sort(([k1], [k2]) => {
+      if (k1 === 'id') return -1;
+      if (k2 === 'id') return 1;
+      return 0;
+    });
+
+    for (const [key, value] of sortedEntries) {
+      if (key === 'id') {
+        pathSegments.push(`${value}`);
+      } else {
+        queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(value as any)}`);
+      }
+    }
+
+    let result = pathSegments.join('/');
+    if (queryParams.length > 0) {
+      result += '?' + queryParams.join('&');
+    }
+
+    return result;
+  }
+
+
+  public getHttp(params: {} = this.conf.params, responseType: {} = {responseType: 'json'}) {
+    let getUrl: string = `${this.fullUrl}/`;
+    if (params) {
+      const serialized: string = this.serializerParams(params);
+      getUrl += serialized;
+      if (!serialized.includes('?') && !serialized.endsWith('/')) {
+        getUrl += '/';
+      }
+    }
+    return this.http.get<T>(getUrl, responseType)
+      .pipe(
+        tap(response => response as HttpUserEvent<T[]>),
+        catchError(ex => from([]))
+      );
+  }
+
+  public postHttp(params: {} = this.conf.params, body: {}, responseType: {} = {responseType: 'json'}) {
+    let postUrl: string = `${this.fullUrl}/`;
+    if (params) {
+      const serialized: string = this.serializerParams(params);
+      postUrl += serialized;
+      if (!serialized.includes('?') && !serialized.endsWith('/')) {
+        postUrl += '/';
+      }
+    }
+    return this.http.post<T>(postUrl, body, responseType)
+      .pipe(
+        catchError(err => {
+          return of(null as T);
+        })
+      );
+  }
+
+  public patchHttp(id: string | number, params: {} = this.conf.params, body: {}, responseType: {} = {responseType: 'json'}) {
+    let patchUrl: string = `${this.fullUrl}/`;
+    if (params) {
+      const serialized: string = this.serializerParams(params);
+      patchUrl += serialized;
+      if (!serialized.includes('?') && !serialized.endsWith('/')) {
+        patchUrl += '/';
+      }
+    }
+    return this.http.patch<T>(patchUrl, body, responseType)
+      .pipe(
+        tap(response => response as HttpUserEvent<T>),
+        catchError(
+          (error: HttpErrorResponse): Observable<any> => {
+            return throwError(() => error);
+          },
+        )
+      );
+  }
+
+  public deleteHttp(id: string | number, params: {} = this.conf.params) {
+    let deleteUrl: string = `${this.fullUrl}/`;
+    if (params) {
+      const serialized: string = this.serializerParams(params);
+      deleteUrl += serialized;
+      if (!serialized.includes('?') && !serialized.endsWith('/')) {
+        deleteUrl += '/';
+      }
+    }
+    return this.http.delete<T>(deleteUrl)
+      .pipe(
+        tap(response => response as HttpUserEvent<T>),
+        catchError(
+          (error: HttpErrorResponse): Observable<any> => {
+            return throwError(() => error);
+          },
+        )
+      );
+  }
+
+  public postOrPatch(
+    params: {} = this.conf.params, body: {},
+    id: string | number = this.activateRoute.split('/').pop() ?? null) {
+    if (this.typeEvent == TYPE_EVENT.PATCH) {
+      this.patchHttp(id, params, body).subscribe({
+        next: (): void => this.toastService.showToast('Atualizado com sucesso', 'success'),
+        error: (r): void => this.toastService.showToast(r, 'error')
+      })
+    } else {
+      this.postHttp(params, body).subscribe({
+        next: (): void => this.toastService.showToast('Salvo com sucesso', 'success'),
+        error: (r): void => this.toastService.showToast(r, 'error')
+      })
+    }
+  }
+
+}

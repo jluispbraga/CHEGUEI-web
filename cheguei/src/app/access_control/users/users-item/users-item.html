@@ -1,0 +1,23 @@
+<div class="content">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+      <mat-form-field appearance="fill">
+        <mat-label>Nome</mat-label>
+        <input matInput placeholder="Nome" formControlName="first_name">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Sobrenome</mat-label>
+        <input matInput placeholder="Sobrenome" formControlName="last_name">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>E-mail</mat-label>
+        <input matInput placeholder="E-mail" formControlName="email">
+      </mat-form-field>
+
+      <div class="options">
+        <button mat-raised-button (click)="navigateTo('/access_control/user/')">Cancelar</button>
+        <button mat-raised-button (click)="onSubmit()">Salvar</button>
+      </div>
+    </mat-card>
+  </form>
+</div>

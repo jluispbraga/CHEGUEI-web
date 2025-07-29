@@ -1,0 +1,31 @@
+.navigations {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-class {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+
+  strong {
+    color: var(--color-whiteish) !important;
+  }
+
+  .logout {
+    width: 70px !important;
+  }
+}
+
+mat-toolbar {
+  display: flex !important;
+  flex-direction: row !important;
+}
+
+.modules {
+  background-color: white !important;
+  gap: 5px;
+}

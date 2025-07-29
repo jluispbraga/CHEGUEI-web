@@ -1,0 +1,21 @@
+<div class="layout-main">
+  <mat-card>
+    <mat-toolbar>
+      <h1>Bem vindo ao CHEGUEI</h1>
+    </mat-toolbar>
+    <form [formGroup]="loginForm">
+      <mat-form-field>
+        <mat-label>Usuario</mat-label>
+        <input matInput formControlName="username" type="text"
+               placeholder="Digite seu usuario">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Senha</mat-label>
+        <input matInput formControlName="password" type="password"
+               placeholder="Digite sua senha">
+      </mat-form-field>
+    </form>
+    <button matButton="filled" (keydown.enter)="onSubmit()"
+            (click)="onSubmit()">Entrar</button>
+  </mat-card>
+</div>

@@ -1,0 +1,42 @@
+import { Routes } from '@angular/router';
+import {Login} from './login/login';
+import {Base} from './base/base';
+import {Home} from './home/home';
+
+export const routes: Routes = [
+  {
+    path: 'login',
+    component: Login
+  },
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
+  {
+    path: '*',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
+  {
+    path: '',
+    component: Base,
+    children: [
+      {
+        path: "",
+        redirectTo: "home",
+        pathMatch: "full"
+      },
+      {
+        path: "home",
+        component: Home,
+      },
+      {
+        path: "access_control",
+        loadChildren: () => import("./access_control/access_control.route").then(m => m.ROUTES),
+      },
+    ]
+  },
+];
+
+

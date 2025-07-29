@@ -1,0 +1,19 @@
+<div class="content">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+      <mat-form-field appearance="fill">
+        <mat-label>Nome</mat-label>
+        <input matInput placeholder="Nome" formControlName="name">
+      </mat-form-field>
+
+      <div class="options">
+        <button mat-raised-button (click)="navigateTo('/access_control/group/')">Cancelar</button>
+        <button mat-raised-button (click)="onSubmit()">Salvar</button>
+      </div>
+    </mat-card>
+  </form>
+
+  @if (data?.id) {
+    <app-permission [group]="data"></app-permission>
+  }
+</div>
