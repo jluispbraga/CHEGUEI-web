@@ -35,6 +35,10 @@ export const routes: Routes = [
         path: "access_control",
         loadChildren: () => import("./access_control/access_control.route").then(m => m.ROUTES),
       },
+      {
+        path: "registration",
+        loadChildren: () => import("./registration/registration.route").then(m => m.ROUTES),
+      },
     ]
   },
 ];

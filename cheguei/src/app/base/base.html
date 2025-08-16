@@ -1,7 +1,7 @@
 <mat-toolbar>
   <div class="navigations">
     <button mat-button cdkOverlayOrigin (click)="isOpen = !isOpen" #trigger="cdkOverlayOrigin">
-      Cheguei
+      {{ actualModule()}}
     </button>
     <ng-template
       cdkConnectedOverlay
@@ -10,16 +10,16 @@
       (overlayOutsideClick)="isOpen = false"
       (detach)="isOpen = false">
       <mat-card class="modules">
-        @for (module of MODULES; track module) {
+        @for (module of MODULES_MENUS; track module) {
           <mat-divider></mat-divider>
-          <button mat-menu-item (click)="loadMenus(module)">
-            {{ getModuleName(module) }}
+          <button mat-menu-item (click)="setModule(module.module)">
+            {{ module.module }}
           </button>
         }
       </mat-card>
     </ng-template>
-    @for (menus of menus_get; track menus) {
-      <button mat-button (click)="navigateTo(menus.route)" >{{ menus.name }}</button>
+    @for (menus of menus(); track menus) {
+      <button mat-button (click)="goTo(menus)">{{ menus.name }}</button>
     }
   </div>
   <div class="user-class">

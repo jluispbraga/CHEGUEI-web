@@ -13,10 +13,10 @@ export class StorageService {
     return this._storage.getItem(key) || defaultValue;
   }
 
-  set(key: string, value: string) {
+  set(key: string, value: string): void {
     this._storage.setItem(key, value);
   }
-  del(key: string) {
+  del(key: string): void {
     this._storage.removeItem(key);
   }
 

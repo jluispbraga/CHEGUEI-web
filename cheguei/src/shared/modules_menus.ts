@@ -1,27 +1,31 @@
-export const MODULES = [
+export const MODULES_MENUS = [
   {
-    CONTROLE_ACESSO: [
+    module: 'CONTROLE_ACESSO',
+    menus: [
       {name: 'Grupos', route: '/access_control/group'},
       {name: 'Usuarios', route: '/access_control/user'},
     ]
   },
   {
-    CADASTROS: [
-      'Empresas',
-      'Funcionários'
+    module: 'CADASTROS',
+    menus: [
+      {name: 'Empresas', route: '/registration/enterprise'},
+      {name: 'Funcionários', route: '/registration/employee'},
     ]
   },
   {
-    PONTO: [
-      'Jornadas',
-      'Registro'
+    module: 'PONTO',
+    menus: [
+      {name: 'Jornadas', route: '/registration/beat'},
+      {name: 'Registro', route: '/registration/employee_beat'}
     ]
   },
   {
-    RELATORIOS: [
-      'Espelho de Ponto',
-      'Faltas',
-      'Funcionários'
+    module: 'RELATORIOS',
+    menus: [
+      {name: 'Espelho de Ponto', route: '/registration/employee_beat'},
+      {name: 'Faltas', route: '/registration/employee_beat'},
+      {name: 'Funcionários', route: '/registration/employee_beat'}
     ]
   }
 ]
