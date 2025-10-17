@@ -1,0 +1,17 @@
+<form [formGroup]="formGroup">
+  <mat-form-field>
+    <mat-label>{{ placeholder }}</mat-label>
+    <input type="text" matInput
+           [value]="value"
+           [matAutocomplete]="auto">
+    <mat-autocomplete #auto="matAutocomplete"
+                      (optionSelected)="setValue($event)">
+      @for (option of options?.results; track option) {
+        <mat-option [value]="option">{{ option[field] }}</mat-option>
+      }
+      @empty {
+        <mat-option>Nenhum resultado encontrado</mat-option>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+</form>

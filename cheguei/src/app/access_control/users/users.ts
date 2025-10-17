@@ -2,8 +2,10 @@ import {Component} from '@angular/core';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
 import {URLS} from '../../../URLS';
+import {User} from '../../../models/usuario';
 
 const confComponent: OPTIONS = {
+  endpoint: URLS.USER,
   getOnInit: true,
 }
 
@@ -15,12 +17,7 @@ const confComponent: OPTIONS = {
   templateUrl: './users.html',
   styleUrl: './users.scss'
 })
-export class Users extends BaseDirective<Users> {
-
-  override get Url(): string {
-    return URLS.USER;
-  }
-
+export class Users extends BaseDirective<User> {
   public displayedColumns: string[] = ['id', 'name', 'actions'];
 
   constructor() {

@@ -1,9 +1,13 @@
 import {Component} from '@angular/core';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
-import {BaseDirective} from '../../base.directive';
+import {BaseDirective, OPTIONS} from '../../base.directive';
 import {User} from '../../models/usuario';
 import {URLS} from '../../URLS';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+
+const confComponent: OPTIONS = {
+  endpoint: URLS.USER,
+}
 
 @Component({
   selector: 'app-login',
@@ -14,14 +18,10 @@ import {FormBuilder, FormGroup, Validators} from '@angular/forms';
   styleUrl: './login.scss'
 })
 export class Login extends BaseDirective<User>{
-  override get Url(): string {
-    return URLS.USER
-  }
-
   public loginForm: FormGroup;
 
   constructor(private fb: FormBuilder) {
-    super();
+    super(confComponent);
     this.loginForm = this.fb.group({
       username: [null, [Validators.required]],
       password: [null, Validators.required],

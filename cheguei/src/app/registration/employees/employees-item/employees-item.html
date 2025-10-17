@@ -1,0 +1,24 @@
+<div class="content">
+  <mat-card class="fields">
+    <app-autocomplete
+      [field]="'name'"
+      [reference]="'id'"
+      [placeholder]="'Funcionário'"
+      [formGroup]="fbGroup"
+      [fControlName]="'user'"
+      [options]="users"
+    ></app-autocomplete>
+    <app-autocomplete
+      [field]="'name'"
+      [reference]="'id'"
+      [placeholder]="'Empresa'"
+      [formGroup]="fbGroup"
+      [fControlName]="'enterprise'"
+      [options]="enterprises"
+    ></app-autocomplete>
+    <div class="options">
+      <button mat-raised-button (click)="navigateTo('/registration/employees')">Cancelar</button>
+      <button mat-raised-button (click)="onSubmit()">Salvar</button>
+    </div>
+  </mat-card>
+</div>
