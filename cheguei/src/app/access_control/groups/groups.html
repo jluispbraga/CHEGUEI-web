@@ -31,6 +31,12 @@
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"
           (dblclick)="navigateTo(`/access_control/group/${row.id}`)"></tr>
+
+      @if (dataSource) {
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cel p-4" colspan="4">Nenhum registro encontrado</td>
+        </tr>
+      }
     </table>
     <mat-paginator [length]="100"
                    [pageSize]="10"

@@ -19,6 +19,7 @@ export enum TYPE_EVENT {
 }
 
 export interface OPTIONS {
+  endpoint: string;
   getOnInit?: boolean;
   hasEditPage?: boolean;
 
@@ -39,11 +40,14 @@ export const OPTIONS_TOKEN = new InjectionToken<OPTIONS>('BaseDirectiveOptions')
 })
 export abstract class BaseDirective<T = any> implements OnInit {
 
+  private readonly _url: string = '';
+
   get Url(): string {
-    return '';
+    return this._url;
   }
 
   private initialConf: OPTIONS = {
+    endpoint: '',
     getOnInit: false,
     params: {},
   }
@@ -76,6 +80,10 @@ export abstract class BaseDirective<T = any> implements OnInit {
     return this.data?.['results'] as T[];
   }
 
+  public get v(): T {
+    return this.fbGroup.value;
+  }
+
   private get fullUrl(): string {
     return BASE_URL + this.Url;
   }
@@ -85,7 +93,9 @@ export abstract class BaseDirective<T = any> implements OnInit {
     height: '530px',
   }
 
-  protected constructor(@Inject(OPTIONS_TOKEN) protected conf: OPTIONS = this.initialConf) {
+  protected constructor(
+    @Inject(OPTIONS_TOKEN) protected conf: OPTIONS = this.initialConf) {
+    this._url = conf.endpoint;
     this.checkEventType();
   }
 
@@ -163,7 +173,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     if (params) {
       const serialized: string = this.serializerParams(params);
       getUrl += serialized;
-      if (!serialized.includes('?') && !serialized.endsWith('/')) {
+      if (!getUrl.includes('?') && !getUrl.endsWith('/')) {
         getUrl += '/';
       }
     }
@@ -179,7 +189,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     if (params) {
       const serialized: string = this.serializerParams(params);
       postUrl += serialized;
-      if (!serialized.includes('?') && !serialized.endsWith('/')) {
+      if (!postUrl.includes('?') && !postUrl.endsWith('/')) {
         postUrl += '/';
       }
     }
@@ -196,7 +206,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     if (params) {
       const serialized: string = this.serializerParams(params);
       patchUrl += serialized;
-      if (!serialized.includes('?') && !serialized.endsWith('/')) {
+      if (!patchUrl.includes('?') && !patchUrl.endsWith('/')) {
         patchUrl += '/';
       }
     }
@@ -216,7 +226,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     if (params) {
       const serialized: string = this.serializerParams(params);
       deleteUrl += serialized;
-      if (!serialized.includes('?') && !serialized.endsWith('/')) {
+      if (!deleteUrl.includes('?') && !deleteUrl.endsWith('/')) {
         deleteUrl += '/';
       }
     }
@@ -233,7 +243,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public postOrPatch(
     params: {} = this.conf.params, body: {},
-    id: string | number = this.activateRoute.split('/').pop() ?? null) {
+    id: string | number = this.activateRoute.split('/').pop() ?? null): void {
     if (this.typeEvent == TYPE_EVENT.PATCH) {
       this.patchHttp(id, params, body).subscribe({
         next: (): void => this.toastService.showToast('Atualizado com sucesso', 'success'),

@@ -9,8 +9,8 @@ export const MODULES_MENUS = [
   {
     module: 'CADASTROS',
     menus: [
-      {name: 'Empresas', route: '/registration/enterprise'},
-      {name: 'Funcionários', route: '/registration/employee'},
+      {name: 'Empresas', route: '/registration/enterprises'},
+      {name: 'Funcionários', route: '/registration/employees'},
     ]
   },
   {
@@ -25,7 +25,6 @@ export const MODULES_MENUS = [
     menus: [
       {name: 'Espelho de Ponto', route: '/registration/employee_beat'},
       {name: 'Faltas', route: '/registration/employee_beat'},
-      {name: 'Funcionários', route: '/registration/employee_beat'}
     ]
   }
 ]

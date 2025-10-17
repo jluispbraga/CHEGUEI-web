@@ -6,6 +6,7 @@ import {URLS} from '../../../../URLS';
 import {FormBuilder, Validators} from '@angular/forms';
 
 const confComponent: OPTIONS = {
+  endpoint: URLS.USER,
   hasEditPage: true,
 }
 
@@ -18,16 +19,13 @@ const confComponent: OPTIONS = {
   styleUrl: './users-item.scss'
 })
 export class UsersItem  extends BaseDirective<User> {
-  override get Url(): string {
-    return URLS.USER;
-  }
-
   constructor(private fb: FormBuilder) {
     super(confComponent);
     this.fbGroup = this.fb.group({
-      first_name: [null, [Validators.required]],
-      last_name: [null, [Validators.required]],
+      name: [null, [Validators.required]],
+      username: [null, [Validators.required]],
       email: [null, [Validators.required]],
+      password: ["123456"],
     })
   }
 

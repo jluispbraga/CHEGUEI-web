@@ -7,6 +7,7 @@ import {Permission} from '../../../models/permission';
 import {MatCheckboxChange} from '@angular/material/checkbox';
 
 const confComponent: OPTIONS = {
+  endpoint: URLS.PERMISSION,
   getOnInit: true,
 }
 
@@ -20,10 +21,6 @@ const confComponent: OPTIONS = {
 })
 export class PermissionComponent extends BaseDirective<Permission>{
   @Input() group: Group
-
-  override get Url(): string {
-    return URLS.PERMISSION;
-  }
 
   public displayedColumns: string[] = ['id', 'name', 'actions'];
 

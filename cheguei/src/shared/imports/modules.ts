@@ -12,6 +12,7 @@ import {MatDividerModule} from '@angular/material/divider';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatSelectModule} from '@angular/material/select';
+import {MatAutocompleteModule} from '@angular/material/autocomplete';
 
 export const MATERIAL_MODULES = [
   MatToolbarModule,
@@ -28,5 +29,6 @@ export const MATERIAL_MODULES = [
   OverlayModule,
   MatCheckboxModule,
   MatPaginatorModule,
-  MatSelectModule
+  MatSelectModule,
+  MatAutocompleteModule
 ]

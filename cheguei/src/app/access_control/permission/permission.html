@@ -11,14 +11,22 @@
     </ng-container>
 
     <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef> Associado </th>
+      <th mat-header-cell *matHeaderCellDef> Associado</th>
       <td mat-cell *matCellDef="let element">
-          <mat-checkbox [checked]="alreadyAssigned(element, group.permissions)" (change)="checkPermission(element, $event)">Check me</mat-checkbox>
+        <mat-checkbox [checked]="alreadyAssigned(element, group.permissions)"
+                      (change)="checkPermission(element, $event)">Check me
+        </mat-checkbox>
       </td>
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    @if (dataSource) {
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cel p-4" colspan="4">Nenhum registro encontrado</td>
+      </tr>
+    }
   </table>
   <mat-paginator [length]="100"
                  [pageSize]="10"

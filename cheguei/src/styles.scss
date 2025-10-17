@@ -203,8 +203,8 @@ button:disabled {
     flex-direction: row;
     flex-wrap: wrap !important;
 
-    mat-form-field {
-      width: 50% !important;
+    mat-form-field , app-autocomplete{
+      width: 50%;
     }
 
     .options {

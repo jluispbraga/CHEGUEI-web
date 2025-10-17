@@ -7,6 +7,7 @@ import {Group} from '../../../../models/group';
 import {PermissionComponent} from '../../permission/permission';
 
 const confComponent: OPTIONS = {
+  endpoint: URLS.GROUP,
   hasEditPage: true,
 }
 
@@ -21,10 +22,6 @@ const confComponent: OPTIONS = {
   styleUrl: './groups-item.scss'
 })
 export class GroupsItem extends BaseDirective<Group> {
-  override get Url(): string {
-    return URLS.GROUP;
-  }
-
   constructor(private fb: FormBuilder) {
     super(confComponent);
     this.fbGroup = this.fb.group({

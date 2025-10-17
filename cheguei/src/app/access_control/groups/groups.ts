@@ -6,6 +6,7 @@ import {Group} from '../../../models/group';
 import {JsonPipe} from '@angular/common';
 
 const confComponent: OPTIONS = {
+  endpoint:  URLS.GROUP,
   getOnInit: true,
 }
 
@@ -19,11 +20,6 @@ const confComponent: OPTIONS = {
   styleUrl: './groups.scss'
 })
 export class Groups extends BaseDirective<Group> {
-
-  override get Url(): string {
-    return URLS.GROUP;
-  }
-
   public displayedColumns: string[] = ['id', 'name', 'actions'];
 
   constructor() {
