@@ -9,7 +9,7 @@
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
       <ng-container matColumnDef="journey">
         <th mat-header-cell *matHeaderCellDef>Jornada</th>
-        <td mat-cell *matCellDef="let element"> 
+        <td mat-cell *matCellDef="let element">
           {{ element.journey?.employee?.user?.name || 'N/A' }} - {{ element.journey?.scale || '' }}
         </td>
       </ng-container>

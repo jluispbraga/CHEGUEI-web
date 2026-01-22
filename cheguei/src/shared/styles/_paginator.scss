@@ -2,5 +2,8 @@
 
 :root {
   @include mat.paginator-overrides((
+    container-background-color: transparent,
+    container-text-color: var(--color-secondary),
+    container-size: 48px,
   ));
 }
