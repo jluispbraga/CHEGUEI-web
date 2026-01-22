@@ -8,23 +8,26 @@
         [formGroup]="fbGroup"
         [fControlName]="'journey'"
         [options]="journeys"
+        required
         [expand]="'employee.user'"
       ></app-autocomplete>
       <mat-form-field appearance="fill">
         <mat-label>Data</mat-label>
-        <input matInput type="date" formControlName="date">
+        <input matInput type="date" required formControlName="date">
       </mat-form-field>
       <mat-form-field appearance="fill">
         <mat-label>Horário de entrada</mat-label>
-        <input matInput type="time" formControlName="check_in">
+        <input matInput type="time" required formControlName="check_in">
       </mat-form-field>
       <mat-form-field appearance="fill">
         <mat-label>Horário de saída</mat-label>
-        <input matInput type="time" formControlName="check_out">
+        <input matInput type="time" required formControlName="check_out">
       </mat-form-field>
       <div class="options">
         <button mat-raised-button (click)="navigateTo('/beat/journey-record')">Cancelar</button>
-        <button mat-raised-button (click)="onSubmit()">Salvar</button>
+        <button mat-raised-button
+                [disabled]="!fbGroup.valid"
+                (click)="onSubmit()">Salvar</button>
       </div>
     </mat-card>
   </form>

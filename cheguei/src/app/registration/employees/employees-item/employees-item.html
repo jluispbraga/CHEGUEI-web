@@ -7,6 +7,7 @@
       [formGroup]="fbGroup"
       [fControlName]="'user'"
       [options]="users"
+      required
     ></app-autocomplete>
     <app-autocomplete
       [field]="'name'"
@@ -15,10 +16,13 @@
       [formGroup]="fbGroup"
       [fControlName]="'enterprise'"
       [options]="enterprises"
+      required
     ></app-autocomplete>
     <div class="options">
       <button mat-raised-button (click)="navigateTo('/registration/employees')">Cancelar</button>
-      <button mat-raised-button (click)="onSubmit()">Salvar</button>
+      <button mat-raised-button
+              [disabled]="!fbGroup.valid"
+              (click)="onSubmit()">Salvar</button>
     </div>
   </mat-card>
 </div>

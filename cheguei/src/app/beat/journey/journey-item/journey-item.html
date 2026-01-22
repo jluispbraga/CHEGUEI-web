@@ -9,10 +9,11 @@
         [fControlName]="'employee'"
         [options]="employees"
         [expand]="'user'"
+        required
       ></app-autocomplete>
       <mat-form-field appearance="fill">
         <mat-label>Escala</mat-label>
-        <mat-select formControlName="scale">
+        <mat-select formControlName="scale" required>
           @for (scale of Object.values(scales); track scale) {
             <mat-option [value]="scale">{{ scale }}</mat-option>
           }
@@ -20,15 +21,17 @@
       </mat-form-field>
       <mat-form-field appearance="fill">
         <mat-label>Horário de início</mat-label>
-        <input matInput type="time" formControlName="start_time">
+        <input matInput type="time" required formControlName="start_time">
       </mat-form-field>
       <mat-form-field appearance="fill">
         <mat-label>Horário de término</mat-label>
-        <input matInput type="time" formControlName="end_time">
+        <input matInput type="time" required formControlName="end_time">
       </mat-form-field>
       <div class="options">
         <button mat-raised-button (click)="navigateTo('/beat/journey')">Cancelar</button>
-        <button mat-raised-button (click)="onSubmit()">Salvar</button>
+        <button mat-raised-button
+                [disabled]="!fbGroup.valid"
+                (click)="onSubmit()">Salvar</button>
       </div>
     </mat-card>
   </form>

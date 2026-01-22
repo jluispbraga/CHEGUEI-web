@@ -11,25 +11,28 @@
           [fControlName]="'employee'"
           [options]="employees"
           [expand]="'user'"
+          required
         ></app-autocomplete>
-        
+
         <mat-form-field appearance="fill">
           <mat-label>Data Inicial *</mat-label>
-          <input matInput type="date" formControlName="start_date">
+          <input matInput type="date" required formControlName="start_date">
           @if (filterForm.get('start_date')?.hasError('required') && filterForm.get('start_date')?.touched) {
             <mat-error>Data inicial é obrigatória</mat-error>
           }
         </mat-form-field>
-        
+
         <mat-form-field appearance="fill">
           <mat-label>Data Final *</mat-label>
-          <input matInput type="date" formControlName="end_date">
+          <input matInput type="date" required formControlName="end_date">
           @if (filterForm.get('end_date')?.hasError('required') && filterForm.get('end_date')?.touched) {
             <mat-error>Data final é obrigatória</mat-error>
           }
         </mat-form-field>
-        
-        <button mat-raised-button color="primary" (click)="onFilter()">
+
+        <button mat-raised-button color="primary"
+                [disabled]="!filterForm.valid"
+                (click)="onFilter()">
           <mat-icon>search</mat-icon>
           Filtrar
         </button>
@@ -60,7 +63,7 @@
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
       <ng-container matColumnDef="date">
         <th mat-header-cell *matHeaderCellDef> Data</th>
-        <td mat-cell *matCellDef="let element"> 
+        <td mat-cell *matCellDef="let element">
           {{ element.date ? (element.date | date:'dd/MM/yyyy') : '-' }}
         </td>
       </ng-container>
@@ -77,14 +80,14 @@
 
       <ng-container matColumnDef="lunch">
         <th mat-header-cell *matHeaderCellDef> Almoço</th>
-        <td mat-cell *matCellDef="let element"> 
+        <td mat-cell *matCellDef="let element">
           {{ formatLunch(element.lunch_start, element.lunch_end) }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="breaks">
         <th mat-header-cell *matHeaderCellDef> Pausas</th>
-        <td mat-cell *matCellDef="let element"> 
+        <td mat-cell *matCellDef="let element">
           {{ formatBreaks(element.breaks) }}
         </td>
       </ng-container>
@@ -96,7 +99,7 @@
 
       <ng-container matColumnDef="late">
         <th mat-header-cell *matHeaderCellDef> Atraso (min)</th>
-        <td mat-cell *matCellDef="let element"> 
+        <td mat-cell *matCellDef="let element">
           <span [class]="element.late_minutes && element.late_minutes > 0 ? 'late-warning' : ''">
             {{ element.late_minutes || 0 }}
           </span>
@@ -105,7 +108,7 @@
 
       <ng-container matColumnDef="absence">
         <th mat-header-cell *matHeaderCellDef> Falta</th>
-        <td mat-cell *matCellDef="let element"> 
+        <td mat-cell *matCellDef="let element">
           <span [class]="element.absence ? 'absence-yes' : 'absence-no'">
             {{ element.absence ? 'Sim' : 'Não' }}
           </span>
@@ -114,7 +117,7 @@
 
       <ng-container matColumnDef="total_hours">
         <th mat-header-cell *matHeaderCellDef> Total Horas</th>
-        <td mat-cell *matCellDef="let element"> 
+        <td mat-cell *matCellDef="let element">
           {{ calculateTotalHours(element) }}
         </td>
       </ng-container>
@@ -130,7 +133,7 @@
         </tr>
       }
     </table>
-    
+
     @if (dataSource && dataSource.length > 0) {
       <mat-paginator [length]="data?.count || 0"
                      [pageSize]="10"

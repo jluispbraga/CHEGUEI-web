@@ -3,21 +3,23 @@
     <mat-card class="fields">
       <mat-form-field appearance="fill">
         <mat-label>Nome</mat-label>
-        <input matInput placeholder="Nome" formControlName="name">
+        <input matInput placeholder="Nome" formControlName="name" required>
       </mat-form-field>
       <mat-form-field appearance="fill">
         <mat-label>Sobrenome</mat-label>
-        <input matInput placeholder="Usuario" formControlName="username">
+        <input matInput placeholder="Usuario" required formControlName="username">
       </mat-form-field>
       <mat-form-field appearance="fill">
         <mat-label>E-mail</mat-label>
-        <input matInput placeholder="E-mail" formControlName="email">
+        <input matInput placeholder="E-mail" required formControlName="email">
       </mat-form-field>
-      <strong class="password">Senha padrão: 123456</strong>
+      <strong class="password">Senha padrão: nome#diames</strong>
 
       <div class="options">
         <button mat-raised-button (click)="navigateTo('/access_control/user/')">Cancelar</button>
-        <button mat-raised-button (click)="onSubmit()">Salvar</button>
+        <button mat-raised-button
+                [disabled]="!fbGroup.valid"
+                (click)="onSubmit()">Salvar</button>
       </div>
     </mat-card>
   </form>
