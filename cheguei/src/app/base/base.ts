@@ -1,5 +1,4 @@
-import {Component, signal, WritableSignal} from '@angular/core';
-import {MODULES_MENUS} from '../../shared/modules_menus';
+import {Component, effect, signal, WritableSignal} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {Menu} from '../../models/menu';
@@ -16,16 +15,16 @@ import {BaseDirective} from '../../base.directive';
 })
 export class Base extends BaseDirective{
 
-  protected readonly MODULES_MENUS = MODULES_MENUS;
-
-  public actualModule: WritableSignal<string> = signal(this.storage.get('actualModule') || 'CONTROLE_ACESSO')
-  public actualMenu: WritableSignal<string> = signal(this.storage.get('actualMenu'))
   public menus: WritableSignal<Menu[]> = signal([])
   public isOpen: boolean = false;
 
   constructor() {
     super();
-    this.getMenus()
+    this.getMenus();
+  }
+
+  public getModuleDisplayName(module: string): string {
+    return this.moduleDisplayNames[module] || module;
   }
 
   public getMenus() {
@@ -36,10 +35,22 @@ export class Base extends BaseDirective{
     })
   }
 
+  private moduleToSlug(module: string): string {
+    const slugMap: { [key: string]: string } = {
+      'CONTROLE_ACESSO': 'controle-acesso',
+      'CADASTROS': 'cadastros',
+      'PONTO': 'ponto',
+      'RELATORIOS': 'relatorios'
+    };
+    return slugMap[module] || module.toLowerCase().replace(/\s+/g, '-');
+  }
+
   public setModule(module: string){
     this.actualModule.set(module);
     this.storage.set('actualModule', module);
     this.getMenus();
+    const slug = this.moduleToSlug(module);
+    this.navigateTo(`/module/${slug}`);
   }
 
   public setMenu(menu: string){
@@ -55,5 +66,10 @@ export class Base extends BaseDirective{
   public goTo(menu: Menu): void {
     this.setMenu(menu.name);
     this.navigateTo(menu.route);
+  }
+
+  public loadActualModule(): void {
+    const actualModule = this.storage.get('actualModule');
+    this.setModule(actualModule);
   }
 }

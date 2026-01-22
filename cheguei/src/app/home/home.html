@@ -1,4 +1,28 @@
 <div class="welcome">
-  <h2><strong>Bem vindo ao Cheguei!</strong></h2>
-  <span>Um sistema de ponto integrado.</span>
+  <div class="welcome-header">
+    <h2><strong>Bem vindo ao Cheguei!</strong></h2>
+    <span>Um sistema de ponto integrado.</span>
+  </div>
+  
+  <div class="modules-grid">
+    @for (module_menu of MODULES_MENUS; track module_menu){
+      <mat-card class="module-card" (click)="goToModule(module_menu.module)">
+        <div class="card-content">
+          <div class="card-icon">
+            @if (module_menu.module === 'CONTROLE_ACESSO') {
+              <mat-icon>lock</mat-icon>
+            } @else if (module_menu.module === 'CADASTROS') {
+              <mat-icon>folder</mat-icon>
+            } @else if (module_menu.module === 'PONTO') {
+              <mat-icon>access_time</mat-icon>
+            } @else if (module_menu.module === 'RELATORIOS') {
+              <mat-icon>assessment</mat-icon>
+            }
+          </div>
+          <h3>{{ getDisplayName(module_menu.module) }}</h3>
+          <p>{{ getDescritpion(module_menu.module) }}</p>
+        </div>
+      </mat-card>
+    }
+  </div>
 </div>

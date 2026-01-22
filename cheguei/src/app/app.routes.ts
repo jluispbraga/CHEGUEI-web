@@ -9,11 +9,6 @@ export const routes: Routes = [
     component: Login
   },
   {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
-  },
-  {
     path: '*',
     redirectTo: 'login',
     pathMatch: 'full',
@@ -30,6 +25,10 @@ export const routes: Routes = [
       {
         path: "home",
         component: Home,
+      },
+      {
+        path: "module/:module",
+        loadComponent: () => import("./module-home/module-home").then(m => m.ModuleHome),
       },
       {
         path: "access_control",

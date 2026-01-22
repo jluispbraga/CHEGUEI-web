@@ -1,9 +1,46 @@
+.app-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+.content-wrapper {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
 .navigations {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--spacing-md);
   flex-wrap: wrap;
+
+  .back-button {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: var(--color-light-blue) !important;
+    border-radius: var(--border-radius) !important;
+    transition: all var(--transition-default) !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    margin-right: var(--spacing-sm);
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.2) !important;
+      color: var(--color-background) !important;
+      transform: translateX(-2px) !important;
+    }
+  }
 
   button {
     background-color: transparent !important;

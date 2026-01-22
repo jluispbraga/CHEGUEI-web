@@ -1,4 +1,4 @@
-import {Directive, Inject, inject, InjectionToken, OnInit} from '@angular/core';
+import {Directive, Inject, inject, InjectionToken, OnInit, signal, WritableSignal} from '@angular/core';
 import {Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {ComponentType} from '@angular/cdk/overlay';
@@ -11,6 +11,8 @@ import {Location} from '@angular/common';
 import {User} from './models/usuario';
 import {FormGroup} from '@angular/forms';
 import {PageEvent} from '@angular/material/paginator';
+import {MODULES_MENUS} from './shared/modules_menus';
+import {Menu} from './models/menu';
 
 export enum TYPE_EVENT {
   POST = '1',
@@ -39,6 +41,8 @@ export const OPTIONS_TOKEN = new InjectionToken<OPTIONS>('BaseDirectiveOptions')
   }]
 })
 export abstract class BaseDirective<T = any> implements OnInit {
+
+  protected readonly MODULES_MENUS = MODULES_MENUS;
 
   private readonly _url: string = '';
 
@@ -76,6 +80,30 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public fbGroup: FormGroup = new FormGroup({})
 
+  public actualModule: WritableSignal<string> = signal(this.storage.get('actualModule') || 'CONTROLE_ACESSO')
+  public actualMenu: WritableSignal<string> = signal(this.storage.get('actualMenu'))
+
+  public moduleDisplayNames: { [key: string]: string } = {
+    'CONTROLE_ACESSO': 'Controle de Acesso',
+    'CADASTROS': 'Cadastros',
+    'PONTO': 'Ponto',
+    'RELATORIOS': 'Relatórios'
+  };
+
+  public moduleDescriptions: { [key: string]: string } = {
+    'CONTROLE_ACESSO': 'Gerencie usuários, grupos e permissões do sistema',
+    'CADASTROS': 'Cadastre empresas e funcionários',
+    'PONTO': 'Configure jornadas de trabalho e registre pontos',
+    'RELATORIOS': 'Visualize e exporte relatórios de ponto e faltas'
+  };
+
+  public moduleSlugMap: { [key: string]: string } = {
+    'controle-acesso': 'CONTROLE_ACESSO',
+    'cadastros': 'CADASTROS',
+    'ponto': 'PONTO',
+    'relatorios': 'RELATORIOS'
+  };
+
   public get dataSource(): T[] {
     return this.data?.['results'] as T[];
   }
@@ -107,7 +135,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     }
   }
 
-  public pageChanged(event: PageEvent){
+  public pageChanged(event: PageEvent) {
     const params = {
       'offset': event.pageIndex,
       'limit': event.pageSize,
@@ -117,6 +145,28 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public navigateTo(route: string): void {
     this.router.navigate([route]).then();
+  }
+
+  public goBack(): void {
+    if (this.canGoBack()) {
+      this.location.back();
+    } else {
+      // Se não houver histórico, redirecionar para home
+      const actualModule = this.storage.get('actualModule') || 'CONTROLE_ACESSO';
+      const slugMap: { [key: string]: string } = {
+        'CONTROLE_ACESSO': 'controle-acesso',
+        'CADASTROS': 'cadastros',
+        'PONTO': 'ponto',
+        'RELATORIOS': 'relatorios'
+      };
+      const slug = slugMap[actualModule] || actualModule.toLowerCase().replace(/\s+/g, '-');
+      this.navigateTo(`/module/${slug}`);
+    }
+  }
+
+  public canGoBack(): boolean {
+    // Verifica se há histórico no navegador
+    return window.history.length > 1 && this.activateRoute !== '/home';
   }
 
   public ngOnInit(): void {

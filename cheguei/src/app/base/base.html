@@ -1,36 +1,45 @@
-<mat-toolbar>
-  <div class="navigations">
-    <button mat-button cdkOverlayOrigin (click)="isOpen = !isOpen" #trigger="cdkOverlayOrigin">
-      {{ actualModule()}}
-    </button>
-    <ng-template
-      cdkConnectedOverlay
-      [cdkConnectedOverlayOrigin]="trigger"
-      [cdkConnectedOverlayOpen]="isOpen"
-      (overlayOutsideClick)="isOpen = false"
-      (detach)="isOpen = false">
-      <mat-card class="modules">
-        @for (module of MODULES_MENUS; track module) {
-          <mat-divider></mat-divider>
-          <button mat-menu-item (click)="setModule(module.module)">
-            {{ module.module }}
-          </button>
-        }
-      </mat-card>
-    </ng-template>
-    @for (menus of menus(); track menus) {
-      <button mat-button (click)="goTo(menus)">{{ menus.name }}</button>
-    }
-  </div>
-  <div class="user-class">
-    <strong>
-      {{ user.name }}
-    </strong>
-    <button class="logout" mat-button (click)="logOut()">
-      <mat-icon>logout</mat-icon>
-      Sair
-    </button>
-  </div>
-</mat-toolbar>
+<div class="app-wrapper">
+  <mat-toolbar>
+    <div class="navigations">
+      @if (canGoBack()) {
+        <button mat-icon-button (click)="goBack()" class="back-button" title="Voltar">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+      }
+      <button mat-button cdkOverlayOrigin (click)="isOpen = !isOpen" #trigger="cdkOverlayOrigin">
+        {{ getModuleDisplayName(actualModule()) }}
+      </button>
+      <ng-template
+        cdkConnectedOverlay
+        [cdkConnectedOverlayOrigin]="trigger"
+        [cdkConnectedOverlayOpen]="isOpen"
+        (overlayOutsideClick)="isOpen = false"
+        (detach)="isOpen = false">
+        <mat-card class="modules">
+          @for (module of MODULES_MENUS; track module) {
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="setModule(module.module)">
+              {{ getModuleDisplayName(module.module) }}
+            </button>
+          }
+        </mat-card>
+      </ng-template>
+      @for (menus of menus(); track menus) {
+        <button mat-button (click)="goTo(menus)">{{ menus.name }}</button>
+      }
+    </div>
+    <div class="user-class">
+      <strong>
+        {{ user.name }}
+      </strong>
+      <button class="logout" mat-button (click)="logOut()">
+        <mat-icon>logout</mat-icon>
+        Sair
+      </button>
+    </div>
+  </mat-toolbar>
 
-<router-outlet></router-outlet>
+  <div class="content-wrapper">
+    <router-outlet></router-outlet>
+  </div>
+</div>

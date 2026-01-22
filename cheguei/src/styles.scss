@@ -101,12 +101,33 @@ body {
   font-weight: var(--font-weight-normal);
   font-size: var(--font-size-base);
   line-height: var(--line-height-normal);
-  background: linear-gradient(135deg, #F5F7FA 0%, #E8EDF3 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 30%, var(--color-secondary) 100%);
   background-attachment: fixed;
   color: var(--color-secondary);
   height: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  position: relative;
+  overflow-x: hidden;
+
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: moveBackground 30s linear infinite;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  @keyframes moveBackground {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(60px, 60px); }
+  }
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -140,18 +161,18 @@ h3 {
 mat-form-field {
   width: 100%;
   padding: 0 var(--spacing-sm);
-  
+
   .mat-mdc-text-field-wrapper {
     background-color: var(--color-background-light) !important;
     border-radius: var(--border-radius) !important;
     transition: all var(--transition-default) !important;
   }
-  
+
   .mat-mdc-text-field-wrapper:hover {
     background-color: var(--color-background) !important;
     box-shadow: var(--shadow-sm) !important;
   }
-  
+
   .mat-mdc-form-field-focus-overlay {
     background-color: transparent !important;
   }
@@ -341,9 +362,41 @@ mat-card {
   overflow: hidden !important;
 }
 
-mat-card:hover {
-  box-shadow: var(--shadow-lg) !important;
-  transform: translateY(-2px);
+// Cards com tabelas, formulários ou filtros NÃO devem ter hover
+mat-card.table-container,
+mat-card.filter-card,
+mat-card.fields,
+mat-card.export-card {
+  cursor: default !important;
+  
+  &:hover {
+    box-shadow: var(--shadow-md) !important;
+    transform: none !important;
+  }
+}
+
+// Cards que contêm tabelas ou formulários (usando :has quando suportado)
+@supports selector(:has(*)) {
+  mat-card:has(table),
+  mat-card:has(form),
+  mat-card:has(.table-container) {
+    cursor: default !important;
+    
+    &:hover {
+      box-shadow: var(--shadow-md) !important;
+      transform: none !important;
+    }
+  }
+}
+
+// Apenas cards clicáveis (com classe específica) devem ter hover
+mat-card.module-card {
+  cursor: pointer;
+  
+  &:hover {
+    box-shadow: var(--shadow-lg) !important;
+    transform: translateY(-2px);
+  }
 }
 
 .table-container {
@@ -362,10 +415,13 @@ mat-card:hover {
   gap: var(--spacing-lg);
   max-width: 1400px;
   margin: 0 auto;
+  position: relative;
+  z-index: 1;
 
   mat-card {
     padding: var(--spacing-xl) !important;
     animation: fadeInUp 0.4s ease-out;
+    background: var(--color-background) !important;
   }
 
   .fields {
@@ -449,10 +505,10 @@ table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  
+
   th {
     background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-    color: var(--color-background) !important;
+    color: var(--color-secondary) !important;
     font-weight: var(--font-weight-semibold) !important;
     padding: var(--spacing-md) !important;
     text-align: left;
@@ -460,17 +516,17 @@ table {
     top: 0;
     z-index: 10;
   }
-  
+
   td {
     padding: var(--spacing-md) !important;
     border-bottom: 1px solid var(--color-border);
     transition: background-color var(--transition-fast);
   }
-  
+
   tr:hover td {
     background-color: var(--color-background-light);
   }
-  
+
   tr:last-child td {
     border-bottom: none;
   }
