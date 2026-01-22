@@ -7,7 +7,6 @@ import {SHARED_COMPONENTS} from '../../../shared/imports/components';
 import {BaseService} from '../../../shared/baseService';
 import {OptionPaginatedResult} from '../../../shared/components/autocomplete/autocomplete';
 import {Employee} from '../../../models/employee';
-import {JourneyRecord as JourneyRecordModel} from '../../../models/journey-record';
 import {DatePipe} from '@angular/common';
 
 interface EmployeeBeatRecord {
@@ -83,7 +82,6 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     params.start_date = formValue.start_date;
     params.end_date = formValue.end_date;
 
-    // Buscar nome do funcionário
     const selectedEmployee: any = this.employees?.results?.find((emp: any) => emp.id === formValue.employee);
     this.selectedEmployeeName = selectedEmployee?.user?.name || '';
 
@@ -237,7 +235,6 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
       let inMinutes = inHour * 60 + inMin;
       let outMinutes = outHour * 60 + outMin;
 
-      // Subtrair intervalo de almoço
       if (record.lunch_start && record.lunch_end) {
         const [lunchStartHour, lunchStartMin] = record.lunch_start.split(':').map(Number);
         const [lunchEndHour, lunchEndMin] = record.lunch_end.split(':').map(Number);
@@ -247,7 +244,6 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
         outMinutes -= lunchDuration;
       }
 
-      // Subtrair pausas
       if (record.breaks && record.breaks.length > 0) {
         record.breaks.forEach((breakItem: any) => {
           if (breakItem.start && breakItem.end) {
@@ -265,7 +261,6 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
 
       if (diffMinutes < 0) return '-';
 
-      // Adicionar horas extras se houver
       let totalMinutes = diffMinutes;
       if (record.overtime_hours) {
         const [otHours, otMins] = record.overtime_hours.split(':').map(Number);

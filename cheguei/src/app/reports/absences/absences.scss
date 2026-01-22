@@ -1,0 +1,44 @@
+.content {
+  padding: 20px;
+}
+
+.filter-card {
+  margin-bottom: 20px;
+  
+  h3 {
+    margin-bottom: 16px;
+  }
+  
+  .filter-fields {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    
+    app-autocomplete,
+    mat-form-field {
+      flex: 1;
+      min-width: 200px;
+    }
+    
+    button {
+      height: 56px;
+    }
+  }
+}
+
+.table-container {
+  h3 {
+    margin-bottom: 16px;
+  }
+}
+
+.worked-yes {
+  color: #00e226;
+  font-weight: bold;
+}
+
+.worked-no {
+  color: #e20000;
+  font-weight: bold;
+}

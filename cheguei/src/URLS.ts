@@ -11,4 +11,7 @@ export const URLS = {
   BEAT: '/api/registration/beat',
   EMPLOYEE_BEAT: '/api/registration/employee_beat',
 
+  // beat
+  JOURNEY: '/api/beat/journey',
+  JOURNEY_RECORD: '/api/beat/journey_record',
 }

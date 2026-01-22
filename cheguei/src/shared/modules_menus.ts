@@ -23,8 +23,8 @@ export const MODULES_MENUS = [
   {
     module: 'RELATORIOS',
     menus: [
-      {name: 'Espelho de Ponto', route: '/registration/employee_beat'},
-      {name: 'Faltas', route: '/registration/employee_beat'},
+      {name: 'Espelho de Ponto', route: '/reports/employee-beat'},
+      {name: 'Faltas', route: '/reports/absences'},
     ]
   }
 ]

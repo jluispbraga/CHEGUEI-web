@@ -1,0 +1,31 @@
+<div class="content">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+      <app-autocomplete
+        [field]="'name'"
+        [reference]="'id'"
+        [placeholder]="'Jornada'"
+        [formGroup]="fbGroup"
+        [fControlName]="'journey'"
+        [options]="journeys"
+        [expand]="'employee.user'"
+      ></app-autocomplete>
+      <mat-form-field appearance="fill">
+        <mat-label>Data</mat-label>
+        <input matInput type="date" formControlName="date">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Horário de entrada</mat-label>
+        <input matInput type="time" formControlName="check_in">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Horário de saída</mat-label>
+        <input matInput type="time" formControlName="check_out">
+      </mat-form-field>
+      <div class="options">
+        <button mat-raised-button (click)="navigateTo('/beat/journey-record')">Cancelar</button>
+        <button mat-raised-button (click)="onSubmit()">Salvar</button>
+      </div>
+    </mat-card>
+  </form>
+</div>
