@@ -16,8 +16,8 @@ export const MODULES_MENUS = [
   {
     module: 'PONTO',
     menus: [
-      {name: 'Jornadas', route: '/registration/beat'},
-      {name: 'Registro', route: '/registration/employee_beat'}
+      {name: 'Jornadas', route: '/beat/journey'},
+      {name: 'Registro', route: '/beat/journey-record'}
     ]
   },
   {

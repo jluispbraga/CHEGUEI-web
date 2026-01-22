@@ -29,7 +29,10 @@ export class PermissionComponent extends BaseDirective<Permission>{
   }
 
   public alreadyAssigned(element: Permission, permission_ids: number[]): boolean{
-    return element.id in permission_ids
+    if (!permission_ids || !Array.isArray(permission_ids)) {
+      return false;
+    }
+    return permission_ids.includes(Number(element.id));
   }
 
   public checkPermission(permission: Permission, event: MatCheckboxChange): void {

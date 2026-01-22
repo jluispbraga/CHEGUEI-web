@@ -7,6 +7,7 @@ import {User} from '../../../models/usuario';
 const confComponent: OPTIONS = {
   endpoint: URLS.USER,
   getOnInit: true,
+  params: {'is_staff': true}
 }
 
 @Component({

@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, OnInit, OnChanges, SimpleChanges} from '@angular/core';
 import {MATERIAL_MODULES} from '../../imports/modules';
 import {FormGroup} from '@angular/forms';
 import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
@@ -18,18 +18,58 @@ export interface OptionPaginatedResult {
   templateUrl: './autocomplete.html',
   styleUrl: './autocomplete.scss'
 })
-export class Autocomplete {
+export class Autocomplete implements OnInit, OnChanges {
   @Input() field: string;
   @Input() reference: string;
   @Input() placeholder: string;
   @Input() formGroup: FormGroup;
   @Input() fControlName: string;
   @Input() options: OptionPaginatedResult;
+  @Input() expand?: string;
 
   public value: string = ''
 
+  public ngOnInit(): void {
+    this.updateValueFromForm();
+  }
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (changes['options'] && this.options && this.formGroup) {
+      this.updateValueFromForm();
+    }
+  }
+
+  private updateValueFromForm(): void {
+    if (!this.formGroup || !this.options) return;
+    
+    const controlValue = this.formGroup.get(this.fControlName)?.value;
+    if (controlValue) {
+      const option = this.options.results?.find((opt: any) => {
+        return opt[this.reference] === controlValue || opt[this.reference] === String(controlValue);
+      });
+      
+      if (option) {
+        this.value = this.getDisplayValue(option);
+      }
+    }
+  }
+
+  public getDisplayValue(option: any): string {
+    if (this.expand) {
+      const expandParts = this.expand.split('.');
+      let nestedValue = option;
+      for (const part of expandParts) {
+        nestedValue = nestedValue?.[part];
+      }
+      return nestedValue?.[this.field] || option[this.field] || '';
+    } else {
+      return option[this.field] || '';
+    }
+  }
+
   public setValue(event: MatAutocompleteSelectedEvent): void {
-    this.value = event.option.value[this.field];
-    this.formGroup.get(this.fControlName).patchValue(event.option.value[this.reference]);
+    const option = event.option.value;
+    this.value = this.getDisplayValue(option);
+    this.formGroup.get(this.fControlName).patchValue(option[this.reference]);
   }
 }

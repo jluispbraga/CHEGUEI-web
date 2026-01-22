@@ -48,17 +48,15 @@ export class EmployeesItem extends BaseDirective<Employee> implements OnInit{
     this.getEnterprise();
   }
 
-  public getUsers(): void{
-    const params : {} = {}
-    this.userApi.getHttp(params)
+  private getUsers(): void{
+    this.userApi.getHttp()
       .subscribe((r: OptionPaginatedResult): void => {
         this.users = r;
       })
   }
 
-  public getEnterprise(): void{
-    const params : {} = {}
-    this.enterpriseApi.getHttp(params)
+  private getEnterprise(): void{
+    this.enterpriseApi.getHttp()
       .subscribe((r: OptionPaginatedResult): void => {
         this.enterprises = r;
       })

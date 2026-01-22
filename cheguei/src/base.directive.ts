@@ -124,7 +124,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     if (this.typeEvent == TYPE_EVENT.PATCH && this.conf.hasEditPage) this.updateFG()
   }
 
-  private updateFG(): void {
+  public updateFG(): void {
     const id: string = this.activateRoute.split('/').pop()
     this.getHttp({id}).subscribe(r => {
       this.data = r

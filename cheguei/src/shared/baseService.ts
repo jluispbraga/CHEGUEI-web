@@ -9,6 +9,7 @@ import {Router} from '@angular/router';
 export class BaseService<T> {
   private toastService: ToastService = inject(ToastService);
   private readonly _url: string = '';
+  private readonly serviceParams = {};
   private http: HttpClient = inject(HttpClient)
 
   private get fullUrl(): string {
@@ -25,8 +26,9 @@ export class BaseService<T> {
     return this._url;
   }
 
-  constructor(path?: string) {
+  constructor(path?: string, serviceParams = {}) {
     this._url = path;
+    this.serviceParams = serviceParams
   }
 
   private serializerParams(params: any): string {
@@ -59,7 +61,7 @@ export class BaseService<T> {
     return result;
   }
 
-  public getHttp(params: {}, responseType: {} = {responseType: 'json'}) {
+  public getHttp(params: {} = this.serviceParams, responseType: {} = {responseType: 'json'}) {
     let getUrl: string = `${this.fullUrl}/`;
     if (params) {
       const serialized: string = this.serializerParams(params);
@@ -75,7 +77,7 @@ export class BaseService<T> {
       );
   }
 
-  public postHttp(params: {}, body: {}, responseType: {} = {responseType: 'json'}) {
+  public postHttp(params: {} = this.serviceParams, body: {}, responseType: {} = {responseType: 'json'}) {
     let postUrl: string = `${this.fullUrl}/`;
     if (params) {
       const serialized: string = this.serializerParams(params);
@@ -92,7 +94,7 @@ export class BaseService<T> {
       );
   }
 
-  public patchHttp(id: string | number, params: {}, body: {}, responseType: {} = {responseType: 'json'}) {
+  public patchHttp(id: string | number, params: {} = this.serviceParams, body: {}, responseType: {} = {responseType: 'json'}) {
     let patchUrl: string = `${this.fullUrl}/`;
     if (params) {
       const serialized: string = this.serializerParams(params);
@@ -112,7 +114,7 @@ export class BaseService<T> {
       );
   }
 
-  public deleteHttp(id: string | number, params: {}) {
+  public deleteHttp(id: string | number, params: {} = this.serviceParams) {
     let deleteUrl: string = `${this.fullUrl}/`;
     if (params) {
       const serialized: string = this.serializerParams(params);
@@ -133,7 +135,7 @@ export class BaseService<T> {
   }
 
   public postOrPatch(
-    params: {}, body: {},
+    params: {} = this.serviceParams, body: {},
     id: string | number = this.activateRoute.split('/').pop() ?? null): void {
     if (this.typeEvent == TYPE_EVENT.PATCH) {
       this.patchHttp(id, params, body).subscribe({

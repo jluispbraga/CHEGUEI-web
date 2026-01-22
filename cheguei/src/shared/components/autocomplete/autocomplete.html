@@ -7,7 +7,7 @@
     <mat-autocomplete #auto="matAutocomplete"
                       (optionSelected)="setValue($event)">
       @for (option of options?.results; track option) {
-        <mat-option [value]="option">{{ option[field] }}</mat-option>
+        <mat-option [value]="option">{{ getDisplayValue(option) }}</mat-option>
       }
       @empty {
         <mat-option>Nenhum resultado encontrado</mat-option>
