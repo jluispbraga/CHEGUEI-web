@@ -45,7 +45,7 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
   public employeeApi: BaseService<Employee>;
   public employees: OptionPaginatedResult;
   public selectedEmployeeName: string = '';
-  public displayedColumns: string[] = ['date', 'check_in', 'check_out', 'lunch', 'breaks', 'overtime', 'late', 'absence', 'total_hours'];
+  public displayedColumns: string[] = ['employee' ,'date', 'check_in', 'check_out', 'lunch', 'breaks', 'overtime', 'late', 'absence', 'total_hours'];
 
   constructor(private fb: FormBuilder) {
     super(confComponent);

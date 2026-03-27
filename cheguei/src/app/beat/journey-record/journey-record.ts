@@ -7,7 +7,7 @@ import {JourneyRecord as JourneyRecordModel} from '../../../models/journey-recor
 const confComponent: OPTIONS = {
   endpoint: URLS.JOURNEY_RECORD,
   getOnInit: true,
-  params: {'expand': 'journey.employee.user'}
+  params: {'expand': 'employee.user,employee.enterprise'}
 }
 
 @Component({
@@ -19,7 +19,7 @@ const confComponent: OPTIONS = {
   styleUrl: './journey-record.scss'
 })
 export class JourneyRecord extends BaseDirective<JourneyRecordModel>{
-  public displayedColumns: string[] = ['journey', 'date', 'check_in', 'check_out', 'actions'];
+  public displayedColumns: string[] = ['employee', 'date', 'check_in', 'check_out', 'actions'];
 
   constructor() {
     super(confComponent);

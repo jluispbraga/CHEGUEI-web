@@ -7,10 +7,10 @@
 
   <mat-card class="table-container">
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
-      <ng-container matColumnDef="journey">
-        <th mat-header-cell *matHeaderCellDef>Jornada</th>
+      <ng-container matColumnDef="employee">
+        <th mat-header-cell *matHeaderCellDef>Funcionário</th>
         <td mat-cell *matCellDef="let element">
-          {{ element.journey?.employee?.user?.name || 'N/A' }} - {{ element.journey?.scale || '' }}
+          {{ element?.employee?.user?.name || 'N/A' }} - {{ element.employee?.enterprise?.name || '' }}
         </td>
       </ng-container>
 
