@@ -12,7 +12,6 @@ import {User} from './models/usuario';
 import {FormGroup} from '@angular/forms';
 import {PageEvent} from '@angular/material/paginator';
 import {MODULES_MENUS} from './shared/modules_menus';
-import {Menu} from './models/menu';
 
 export enum TYPE_EVENT {
   POST = '1',
@@ -83,6 +82,14 @@ export abstract class BaseDirective<T = any> implements OnInit {
   public actualModule: WritableSignal<string> = signal(this.storage.get('actualModule') || 'CONTROLE_ACESSO')
   public actualMenu: WritableSignal<string> = signal(this.storage.get('actualMenu'))
 
+  /** Sinal para controlar se deve mostrar registros inativos (apenas para admins) */
+  public showInactive = signal<boolean>(false);
+
+  /** Verifica se o usuário logado é administrador */
+  public get isAdmin(): boolean {
+    return this.user?.is_superuser || this.user?.is_staff || false;
+  }
+
   public moduleDisplayNames: { [key: string]: string } = {
     'CONTROLE_ACESSO': 'Controle de Acesso',
     'CADASTROS': 'Cadastros',
@@ -139,6 +146,8 @@ export abstract class BaseDirective<T = any> implements OnInit {
     const params = {
       'offset': event.pageIndex,
       'limit': event.pageSize,
+      'is_active': !this.showInactive(),
+      ...(this.conf.params as object)
     }
     this.getHttp(params).subscribe((r: T) => this.data = r)
   }
@@ -170,7 +179,11 @@ export abstract class BaseDirective<T = any> implements OnInit {
   }
 
   public ngOnInit(): void {
-    if (this.conf.getOnInit) this.getHttp(this.conf.params).subscribe(r => this.data = r);
+    const params = {
+      'is_active': !this.showInactive(),
+      ...(this.conf.params as object)
+    };
+    if (this.conf.getOnInit) this.getHttp(params).subscribe(r => this.data = r);
     if (this.typeEvent == TYPE_EVENT.PATCH && this.conf.hasEditPage) this.updateFG()
   }
 
@@ -251,10 +264,14 @@ export abstract class BaseDirective<T = any> implements OnInit {
       );
   }
 
-  public patchHttp(id: string | number, params: {} = this.conf.params, body: {}, responseType: {} = {responseType: 'json'}) {
+  public patchHttp(id: string | number, params: any = this.conf.params, body: {}, responseType: {} = {responseType: 'json'}) {
     let patchUrl: string = `${this.fullUrl}/`;
-    if (params) {
-      const serialized: string = this.serializerParams(params);
+    
+    // Garante que o ID esteja nos parâmetros para o serializerParams incluí-lo na URL
+    const finalParams = (typeof params === 'object') ? { ...params, id } : { id };
+    
+    if (finalParams) {
+      const serialized: string = this.serializerParams(finalParams);
       patchUrl += serialized;
       if (!patchUrl.includes('?') && !patchUrl.endsWith('/')) {
         patchUrl += '/';
@@ -271,10 +288,14 @@ export abstract class BaseDirective<T = any> implements OnInit {
       );
   }
 
-  public deleteHttp(id: string | number, params: {} = this.conf.params) {
+  public deleteHttp(id: string | number, params: any = this.conf.params) {
     let deleteUrl: string = `${this.fullUrl}/`;
-    if (params) {
-      const serialized: string = this.serializerParams(params);
+    
+    // Garante que o ID esteja nos parâmetros
+    const finalParams = (typeof params === 'object') ? { ...params, id } : { id };
+
+    if (finalParams) {
+      const serialized: string = this.serializerParams(finalParams);
       deleteUrl += serialized;
       if (!deleteUrl.includes('?') && !deleteUrl.endsWith('/')) {
         deleteUrl += '/';

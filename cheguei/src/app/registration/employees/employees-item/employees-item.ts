@@ -9,6 +9,8 @@ import {User} from '../../../../models/usuario';
 import {BaseService} from '../../../../shared/baseService';
 import {OptionPaginatedResult} from '../../../../shared/components/autocomplete/autocomplete';
 import {Enterprise} from '../../../../models/enterprise';
+import {MatDialog} from '@angular/material/dialog';
+import {FaceCapture, CapturedFace} from '../../../../shared/components/face-capture/face-capture';
 
 const confComponent: OPTIONS = {
   endpoint: URLS.EMPLOYEE,
@@ -24,7 +26,7 @@ const confComponent: OPTIONS = {
   templateUrl: './employees-item.html',
   styleUrl: './employees-item.scss'
 })
-export class EmployeesItem extends BaseDirective<Employee> implements OnInit{
+export class EmployeesItem extends BaseDirective<Employee> implements OnInit {
 
   public userApi: BaseService<User>;
   public users: OptionPaginatedResult;
@@ -32,14 +34,25 @@ export class EmployeesItem extends BaseDirective<Employee> implements OnInit{
   public enterpriseApi: BaseService<Enterprise>;
   public enterprises: OptionPaginatedResult;
 
-  constructor(private fb: FormBuilder) {
+  /** ID do usuário selecionado no autocomplete (para enviar a foto) */
+  public selectedUserId: number | null = null;
+
+  /** Preview da imagem capturada (data URL) */
+  public capturedFacePreview: string | null = null;
+
+  /** Base64 puro da imagem (sem prefixo) para enviar à API */
+  public capturedFaceBase64: string | null = null;
+
+  public isSavingFace = false;
+
+  constructor(private fb: FormBuilder, private dialog: MatDialog) {
     super(confComponent);
-    this.userApi = new BaseService<User>(URLS.USER)
-    this.enterpriseApi = new BaseService<Enterprise>(URLS.ENTERPRISE)
+    this.userApi = new BaseService<User>(URLS.USER);
+    this.enterpriseApi = new BaseService<Enterprise>(URLS.ENTERPRISE);
     this.fbGroup = this.fb.group({
       user: [null, [Validators.required]],
       enterprise: [null, [Validators.required]],
-    })
+    });
   }
 
   public override ngOnInit(): void {
@@ -48,24 +61,83 @@ export class EmployeesItem extends BaseDirective<Employee> implements OnInit{
     this.getEnterprise();
   }
 
-  private getUsers(): void{
+  private getUsers(): void {
     this.userApi.getHttp()
       .subscribe((r: OptionPaginatedResult): void => {
         this.users = r;
-      })
+      });
   }
 
-  private getEnterprise(): void{
+  private getEnterprise(): void {
     this.enterpriseApi.getHttp()
       .subscribe((r: OptionPaginatedResult): void => {
         this.enterprises = r;
-      })
+      });
+  }
+
+  /** Abre o modal de captura de rosto */
+  public openFaceCapture(): void {
+    const dialogRef = this.dialog.open(FaceCapture, {
+      width: '580px',
+      height: 'auto',
+      maxHeight: '90vh',
+      disableClose: true,
+      panelClass: 'face-capture-dialog',
+    });
+
+    dialogRef.afterClosed().subscribe((result: CapturedFace | null) => {
+      if (result?.base64) {
+        this.capturedFaceBase64 = result.base64;
+        this.capturedFacePreview = `data:image/jpeg;base64,${result.base64}`;
+
+        // Obtém o valor atual do campo 'user' do formulário
+        const currentUserValue = this.fbGroup.get('user')?.value;
+        const userId = currentUserValue?.id || currentUserValue || this.selectedUserId;
+
+        if (userId) {
+          this.saveFaceToUser(userId);
+        } else {
+          this.toastService.showToast(
+            'Foto capturada! Selecione o funcionário e salve para registrar o rosto.',
+            'success'
+          );
+        }
+      }
+    });
+  }
+
+  /** Envia a imagem capturada para a API do usuário selecionado */
+  public saveFaceToUser(userId: any): void {
+    if (!userId || !this.capturedFaceBase64) return;
+
+    this.isSavingFace = true;
+    this.userApi.patchHttp(userId, {id: userId}, {face_images: this.capturedFaceBase64})
+      .subscribe({
+        next: () => {
+          this.isSavingFace = false;
+          this.toastService.showToast('Rosto registrado com sucesso!', 'success');
+        },
+        error: () => {
+          this.isSavingFace = false;
+          this.toastService.showToast('Erro ao registrar rosto.', 'error');
+        }
+      });
+  }
+
+  /** Limpa a foto capturada */
+  public clearFace(): void {
+    this.capturedFacePreview = null;
+    this.capturedFaceBase64 = null;
   }
 
   public onSubmit(): void {
-    const params = {}
-    const body = this.fbGroup.getRawValue()
-    this.postOrPatch(params, body)
-  }
+    const params = {};
+    const body: any = this.fbGroup.getRawValue();
 
+    // No onSubmit do Employee, não enviamos face_images pois elas pertencem ao User
+    // Elas já foram enviadas via saveFaceToUser ou serão enviadas se for um novo cadastro
+    // Se for um novo funcionário, precisamos garantir que o User seja criado primeiro ou enviado junto
+    
+    this.postOrPatch(params, body);
+  }
 }

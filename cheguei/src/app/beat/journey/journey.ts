@@ -1,7 +1,10 @@
-import {Component} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {URLS} from '../../../URLS';
+import {MatDialog} from '@angular/material/dialog';
+import {ConfirmDialog} from '../../../shared/components/confirm-dialog/confirm-dialog';
+import {BaseService} from '../../../shared/baseService';
 
 const confComponent: OPTIONS = {
   endpoint: URLS.JOURNEY,
@@ -17,11 +20,46 @@ const confComponent: OPTIONS = {
   templateUrl: './journey.html',
   styleUrl: './journey.scss'
 })
-export class Journey extends BaseDirective {
-  public displayedColumns: string[] = ['id', 'employee', 'scale', 'start_time', 'end_time', 'actions'];
+export class Journey extends BaseDirective implements OnInit {
+  public displayedColumns: string[] = ['id', 'employee', 'scale', 'start_time', 'end_time', 'status', 'actions'];
+
+  private dialog = inject(MatDialog);
+  private service = new BaseService(URLS.JOURNEY);
 
   constructor() {
     super(confComponent);
   }
 
+  public toggleShowInactive(): void {
+    this.showInactive.set(!this.showInactive());
+    this.ngOnInit();
+  }
+
+  public onToggleActive(journey: any): void {
+    const action = journey.is_active ? 'Desativar' : 'Reativar';
+    const color = journey.is_active ? 'warn' : 'primary';
+
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '400px',
+      data: {
+        title: `${action} Jornada`,
+        message: `Deseja realmente ${action.toLowerCase()} esta jornada do funcionário "${journey.employee.user.name}"?`,
+        confirmText: action,
+        cancelText: 'Cancelar',
+        color: color
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result && journey.id) {
+        this.service.patchHttp(journey.id, {id: journey.id}, {is_active: !journey.is_active}).subscribe({
+          next: () => {
+            this.toastService.showToast(`Jornada ${action.toLowerCase()}ada com sucesso.`, 'success');
+            this.ngOnInit();
+          },
+          error: () => this.toastService.showToast(`Erro ao ${action.toLowerCase()} jornada.`, 'error')
+        });
+      }
+    });
+  }
 }

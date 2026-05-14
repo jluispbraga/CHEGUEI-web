@@ -17,9 +17,17 @@ interface Absence {
   worked: boolean;
 }
 
+const now = new Date();
+const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+const today = now.toISOString().split('T')[0];
+
 const confComponent: OPTIONS = {
-  endpoint: URLS.EMPLOYEE_BEAT,
-  getOnInit: false,
+  endpoint: URLS.JOURNEY_RECORD + '/absences',
+  getOnInit: true,
+  params: {
+    start_date: firstDayOfMonth,
+    end_date: today,
+  },
 }
 
 @Component({
@@ -42,9 +50,9 @@ export class Absences extends BaseDirective<Absence> implements OnInit {
     super(confComponent);
     this.employeeApi = new BaseService<Employee>(URLS.EMPLOYEE, {'expand': 'user'});
     this.filterForm = this.fb.group({
-      employee: [null, [Validators.required]],
-      start_date: [null, [Validators.required]],
-      end_date: [null, [Validators.required]],
+      employee: [null],
+      start_date: [firstDayOfMonth, [Validators.required]],
+      end_date: [today, [Validators.required]],
     });
   }
 
@@ -61,22 +69,35 @@ export class Absences extends BaseDirective<Absence> implements OnInit {
   }
 
   public onFilter(): void {
-    if (this.filterForm.invalid) {
-      this.toastService.showToast('Preencha todos os campos obrigatórios', 'error');
+    if (this.filterForm.get('start_date')?.invalid || this.filterForm.get('end_date')?.invalid) {
+      this.toastService.showToast('Preencha as datas obrigatórias', 'error');
       return;
     }
 
-    const params: any = {
-      absences_only: true
-    };
     const formValue = this.filterForm.getRawValue();
-    
-    params.employee_id = formValue.employee;
-    params.start_date = formValue.start_date;
-    params.end_date = formValue.end_date;
+    const params: any = {
+      start_date: formValue.start_date,
+      end_date: formValue.end_date,
+    };
+
+    if (formValue.employee) {
+      params.employee_id = formValue.employee;
+    }
 
     this.getHttp(params).subscribe(r => {
       this.data = r;
     });
+  }
+
+  public get absencesOnly(): Absence[] {
+    return (this.dataSource || []).filter(a => !a.worked);
+  }
+
+  public get totalAbsences(): number {
+    return this.absencesOnly.length;
+  }
+
+  public get totalWorked(): number {
+    return (this.dataSource || []).filter(a => a.worked).length;
   }
 }

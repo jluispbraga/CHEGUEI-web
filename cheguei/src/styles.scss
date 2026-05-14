@@ -500,6 +500,60 @@ mat-card.module-card {
   }
 }
 
+.delete-btn {
+  color: var(--color-error) !important;
+
+  mat-icon {
+    color: var(--color-error) !important;
+  }
+
+  &:hover {
+    background-color: var(--color-error-light) !important;
+  }
+}
+
+.activate-btn {
+  color: var(--color-success) !important;
+  mat-icon { color: var(--color-success) !important; }
+  &:hover { background-color: var(--color-success-light) !important; }
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: var(--border-radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.active {
+    background-color: var(--color-success-light);
+    color: var(--color-success);
+  }
+
+  &.inactive {
+    background-color: var(--color-muted-light);
+    color: var(--color-muted);
+  }
+}
+
+.row-inactive {
+  opacity: 0.6;
+  background-color: var(--color-background-light) !important;
+}
+
+.active-filter {
+  background-color: var(--color-primary-light) !important;
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.left-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: center;
+}
+
 // Melhorias nas tabelas
 table {
   width: 100%;

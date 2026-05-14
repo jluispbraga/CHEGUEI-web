@@ -1,19 +1,31 @@
 <div class="layout-main">
   <h1 class="background-title">Bem vindo ao CHEGUEI</h1>
   <mat-card>
-    <form [formGroup]="loginForm">
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <mat-form-field>
-        <mat-label>Usuario</mat-label>
-        <input matInput formControlName="username" type="text"
-               placeholder="Digite seu usuario">
+        <mat-label>Usuário</mat-label>
+        <input matInput formControlName="username" type="text" placeholder="Digite seu usuário" autocomplete="username">
       </mat-form-field>
       <mat-form-field>
         <mat-label>Senha</mat-label>
-        <input matInput formControlName="password" type="password"
-               placeholder="Digite sua senha">
+        <input matInput formControlName="password" type="password" placeholder="Digite sua senha"
+          autocomplete="current-password">
       </mat-form-field>
+
+      @if (loginError) {
+      <div class="login-error-message">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ loginError }}</span>
+      </div>
+      }
     </form>
-    <button matButton="filled" (keydown.enter)="onSubmit()"
-            (click)="onSubmit()">Entrar</button>
+    <button matButton="filled" [disabled]="loginForm.invalid || isLoading" (keydown.enter)="onSubmit()"
+      (click)="onSubmit()">
+      @if (isLoading) {
+      <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+      } @else {
+      Entrar
+      }
+    </button>
   </mat-card>
 </div>

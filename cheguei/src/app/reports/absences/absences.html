@@ -1,4 +1,15 @@
 <div class="content">
+  <div class="page-header">
+    <mat-icon class="page-icon">event_busy</mat-icon>
+    <div>
+      <h2 class="page-title">Faltas</h2>
+      <p class="page-description">
+        Acompanhe a frequência dos funcionários. São listados todos os dias úteis
+        (segunda a sexta) do período, indicando se o funcionário esteve presente ou não.
+      </p>
+    </div>
+  </div>
+
   <mat-card class="filter-card">
     <h3>Filtros</h3>
     <form [formGroup]="filterForm">
@@ -40,6 +51,32 @@
     </form>
   </mat-card>
 
+  @if (dataSource && dataSource.length > 0) {
+    <div class="summary-cards">
+      <mat-card class="summary-card total">
+        <mat-icon>calendar_today</mat-icon>
+        <div class="summary-info">
+          <span class="summary-value">{{ dataSource.length }}</span>
+          <span class="summary-label">Dias Úteis</span>
+        </div>
+      </mat-card>
+      <mat-card class="summary-card worked">
+        <mat-icon>check_circle</mat-icon>
+        <div class="summary-info">
+          <span class="summary-value">{{ totalWorked }}</span>
+          <span class="summary-label">Dias Trabalhados</span>
+        </div>
+      </mat-card>
+      <mat-card class="summary-card absent">
+        <mat-icon>cancel</mat-icon>
+        <div class="summary-info">
+          <span class="summary-value">{{ totalAbsences }}</span>
+          <span class="summary-label">Faltas</span>
+        </div>
+      </mat-card>
+    </div>
+  }
+
   <mat-card class="table-container">
     <h3>Faltas</h3>
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
@@ -58,10 +95,10 @@
       </ng-container>
 
       <ng-container matColumnDef="worked">
-        <th mat-header-cell *matHeaderCellDef> Trabalhou</th>
+        <th mat-header-cell *matHeaderCellDef> Situação</th>
         <td mat-cell *matCellDef="let element">
           <span [class]="element.worked ? 'worked-yes' : 'worked-no'">
-            {{ element.worked ? 'Sim' : 'Não' }}
+            {{ element.worked ? 'Presente' : 'Falta' }}
           </span>
         </td>
       </ng-container>

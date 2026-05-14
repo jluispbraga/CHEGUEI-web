@@ -1,8 +1,17 @@
 <div class="content">
   <div class="options">
-    <button mat-raised-button (click)="navigateTo('/registration/enterprises/new')">
-      Nova empresa
-    </button>
+    <div class="left-actions">
+      <button mat-raised-button (click)="navigateTo('/registration/enterprises/new')">
+        Nova empresa
+      </button>
+
+      @if (isAdmin) {
+        <button mat-stroked-button (click)="toggleShowInactive()" [class.active-filter]="showInactive()">
+          <mat-icon>{{ showInactive() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          {{ showInactive() ? 'Esconder Inativos' : 'Mostrar Inativos' }}
+        </button>
+      }
+    </div>
   </div>
 
   <mat-card class="table-container">
@@ -17,6 +26,15 @@
         <td mat-cell *matCellDef="let element"> {{ element.name }}</td>
       </ng-container>
 
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef> Status</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="status-badge" [class.active]="element.is_active" [class.inactive]="!element.is_active">
+            {{ element.is_active ? 'Ativo' : 'Inativo' }}
+          </span>
+        </td>
+      </ng-container>
+
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let element">
@@ -25,12 +43,25 @@
               <mat-icon>edit</mat-icon>
               Editar
             </button>
+
+            @if (element.is_active) {
+              <button mat-menu-item (click)="onToggleActive(element)" class="delete-btn">
+                <mat-icon>block</mat-icon>
+                Desativar
+              </button>
+            } @else if (isAdmin) {
+              <button mat-menu-item (click)="onToggleActive(element)" class="activate-btn">
+                <mat-icon>check_circle</mat-icon>
+                Reativar
+              </button>
+            }
           </div>
         </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          [class.row-inactive]="!row.is_active"
           (dblclick)="navigateTo(`/registration/enterprises/${row.id}`)"></tr>
 
       @if (dataSource) {
@@ -39,7 +70,7 @@
         </tr>
       }
     </table>
-    <mat-paginator [length]="100"
+    <mat-paginator [length]="data?.count || 0"
                    [pageSize]="10"
                    [pageSizeOptions]="[5, 10, 25, 100]"
                    (page)="pageChanged($event)"

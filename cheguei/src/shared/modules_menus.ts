@@ -4,6 +4,7 @@ export const MODULES_MENUS = [
     menus: [
       {name: 'Grupos', route: '/access_control/group'},
       {name: 'Usuarios', route: '/access_control/user'},
+      {name: 'Usuários Externos', route: '/access_control/external-user'},
     ]
   },
   {

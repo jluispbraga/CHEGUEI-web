@@ -1,6 +1,6 @@
 import {Component} from '@angular/core';
 import {MATERIAL_MODULES} from '../../../../shared/imports/modules';
-import {BaseDirective, OPTIONS} from '../../../../base.directive';
+import {BaseDirective, OPTIONS, TYPE_EVENT} from '../../../../base.directive';
 import {User} from '../../../../models/usuario';
 import {URLS} from '../../../../URLS';
 import {FormBuilder, Validators} from '@angular/forms';
@@ -24,14 +24,35 @@ export class UsersItem  extends BaseDirective<User> {
     this.fbGroup = this.fb.group({
       name: [null, [Validators.required]],
       username: [null, [Validators.required]],
-      email: [null, [Validators.required]],
+      email: [null, [Validators.required, Validators.email]],
       password: ["123456"],
+      is_staff: [true],
     })
   }
 
   public onSubmit(): void {
     const params = {}
     const body = this.fbGroup.getRawValue()
-    this.postOrPatch(params, body)
+    if (this.typeEvent === TYPE_EVENT.PATCH) {
+      this.patchHttp(this.activateRoute.split('/').pop(), params, body).subscribe({
+        next: () => {
+          this.toastService.showToast('Usuário atualizado com sucesso.', 'success');
+          this.navigateTo('/access_control/user/');
+        },
+        error: () => this.toastService.showToast('Erro ao atualizar usuário.', 'error')
+      });
+    } else {
+      this.postHttp(params, body).subscribe({
+        next: (res) => {
+          if (res) {
+            this.toastService.showToast('Usuário cadastrado com sucesso.', 'success');
+            this.navigateTo('/access_control/user/');
+          } else {
+            this.toastService.showToast('Erro ao cadastrar usuário. Verifique os dados.', 'error');
+          }
+        },
+        error: () => this.toastService.showToast('Erro ao cadastrar usuário.', 'error')
+      });
+    }
   }
 }

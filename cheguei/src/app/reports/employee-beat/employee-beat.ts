@@ -8,25 +8,28 @@ import {BaseService} from '../../../shared/baseService';
 import {OptionPaginatedResult} from '../../../shared/components/autocomplete/autocomplete';
 import {Employee} from '../../../models/employee';
 import {DatePipe} from '@angular/common';
+import {TimeFormatPipe} from '../../../shared/pipes/time-format.pipe';
+import * as XLSX from 'xlsx';
 
 interface EmployeeBeatRecord {
   id?: string;
+  employee?: any;
   employee_name?: string;
   date: string;
   check_in?: string;
-  check_out?: string;
   lunch_start?: string;
   lunch_end?: string;
-  breaks?: Array<{start: string, end: string}>;
-  overtime_hours?: string;
-  late_minutes?: number;
+  check_out?: string;
+  /** Minutos de almoço calculados pela API (real ou CLT) */
+  lunch_break_minutes?: number;
+  /** Minutos trabalhados líquidos (bruto − almoço) */
+  worked_minutes?: number;
   absence?: boolean;
-  total_hours?: string;
   journey?: any;
 }
 
 const confComponent: OPTIONS = {
-  endpoint: URLS.EMPLOYEE_BEAT,
+  endpoint: URLS.JOURNEY_RECORD,
   getOnInit: false,
 }
 
@@ -35,7 +38,8 @@ const confComponent: OPTIONS = {
   imports: [
     ...MATERIAL_MODULES,
     ...SHARED_COMPONENTS,
-    DatePipe
+    DatePipe,
+    TimeFormatPipe,
   ],
   templateUrl: './employee-beat.html',
   styleUrl: './employee-beat.scss'
@@ -45,15 +49,19 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
   public employeeApi: BaseService<Employee>;
   public employees: OptionPaginatedResult;
   public selectedEmployeeName: string = '';
-  public displayedColumns: string[] = ['employee' ,'date', 'check_in', 'check_out', 'lunch', 'breaks', 'overtime', 'late', 'absence', 'total_hours'];
+  public filtered = false;
+  public displayedColumns: string[] = [
+    'employee', 'date', 'check_in', 'lunch_start', 'lunch_end', 'check_out',
+    'lunch_break', 'worked_minutes', 'absence',
+  ];
 
   constructor(private fb: FormBuilder) {
     super(confComponent);
     this.employeeApi = new BaseService<Employee>(URLS.EMPLOYEE, {'expand': 'user'});
     this.filterForm = this.fb.group({
-      employee: [null, [Validators.required]],
-      start_date: [null, [Validators.required]],
-      end_date: [null, [Validators.required]],
+      employee:   [null, [Validators.required]],
+      start_date: [null],
+      end_date:   [null],
     });
   }
 
@@ -70,239 +78,139 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
   }
 
   public onFilter(): void {
-    if (this.filterForm.invalid) {
-      this.toastService.showToast('Preencha todos os campos obrigatórios', 'error');
+    if (this.filterForm.get('employee')?.invalid) {
+      this.toastService.showToast('Selecione um funcionário', 'error');
       return;
     }
 
-    const params: any = {};
     const formValue = this.filterForm.getRawValue();
+    const params: any = {
+      employee_id: formValue.employee,
+      expand: 'employee.user,employee.enterprise',
+    };
 
-    params.employee_id = formValue.employee;
-    params.start_date = formValue.start_date;
-    params.end_date = formValue.end_date;
+    if (formValue.start_date) params.start_date = formValue.start_date;
+    if (formValue.end_date)   params.end_date   = formValue.end_date;
 
-    const selectedEmployee: any = this.employees?.results?.find((emp: any) => emp.id === formValue.employee);
-    this.selectedEmployeeName = selectedEmployee?.user?.name || '';
+    const sel: any = this.employees?.results?.find((e: any) => e.id === formValue.employee);
+    this.selectedEmployeeName = sel?.user?.name || '';
+    this.filtered = true;
 
-    this.getHttp(params).subscribe(r => {
-      this.data = r;
-    });
+    this.getHttp(params).subscribe(r => { this.data = r; });
   }
+
+  // ── Totais ─────────────────────────────────────────────────────────────────
+
+  public get totalWorkedMinutes(): number {
+    return (this.dataSource || []).reduce((a, r) => a + (r.worked_minutes ?? 0), 0);
+  }
+
+  public get totalLunchMinutes(): number {
+    return (this.dataSource || []).reduce((a, r) => a + (r.lunch_break_minutes ?? 0), 0);
+  }
+
+  // ── Helpers de exibição ────────────────────────────────────────────────────
+
+  public lunchLabel(r: EmployeeBeatRecord): string {
+    if (r.lunch_start && r.lunch_end) {
+      return `${r.lunch_start.substring(0,5)} – ${r.lunch_end.substring(0,5)} (${r.lunch_break_minutes ?? 0} min)`;
+    }
+    const min = r.lunch_break_minutes;
+    if (!min) return 'N/A';
+    if (min >= 60) return `${min} min (≥6h)`;
+    if (min === 15) return '15 min (4–6h)';
+    return `${min} min`;
+  }
+
+  public minutesToHHMM(total: number): string {
+    if (total == null || total < 0) return '-';
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  // ── Exportação ─────────────────────────────────────────────────────────────
 
   public exportToPDF(): void {
-    if (!this.dataSource || this.dataSource.length === 0) {
+    if (!this.dataSource?.length) {
       this.toastService.showToast('Não há dados para exportar', 'warning');
       return;
     }
-
-    const content = this.generateExportContent();
-    this.downloadPDF(content, `Espelho_Ponto_${this.selectedEmployeeName || 'Funcionario'}_${new Date().toISOString().split('T')[0]}.pdf`);
-  }
-
-  public exportToExcel(): void {
-    if (!this.dataSource || this.dataSource.length === 0) {
-      this.toastService.showToast('Não há dados para exportar', 'warning');
-      return;
-    }
-
-    const csvContent = this.generateCSVContent();
-    this.downloadCSV(csvContent, `Espelho_Ponto_${this.selectedEmployeeName || 'Funcionario'}_${new Date().toISOString().split('T')[0]}.csv`);
-  }
-
-  private generateExportContent(): string {
-    const formValue = this.filterForm.getRawValue();
-    let html = `
-      <html>
-        <head>
-          <meta charset="UTF-8">
-          <style>
-            body { font-family: Arial, sans-serif; margin: 20px; }
-            h1 { color: #333; }
-            .info { margin-bottom: 20px; }
-            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-            th { background-color: #f2f2f2; }
-            .summary { margin-top: 20px; font-weight: bold; }
-          </style>
-        </head>
-        <body>
-          <h1>Espelho de Ponto</h1>
-          <div class="info">
-            <p><strong>Funcionário:</strong> ${this.selectedEmployeeName}</p>
-            <p><strong>Período:</strong> ${formValue.start_date} a ${formValue.end_date}</p>
-            <p><strong>Data de Emissão:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Entrada</th>
-                <th>Saída</th>
-                <th>Almoço</th>
-                <th>Pausas</th>
-                <th>Horas Extras</th>
-                <th>Atraso (min)</th>
-                <th>Falta</th>
-                <th>Total Horas</th>
-              </tr>
-            </thead>
-            <tbody>
-    `;
-
-    let totalHours = 0;
-    this.dataSource.forEach((record: EmployeeBeatRecord) => {
-      const totalH = this.calculateTotalHours(record);
-      totalHours += this.parseHoursToMinutes(totalH);
-
-      html += `
-        <tr>
-          <td>${record.date ? (new Date(record.date).toLocaleDateString('pt-BR')) : '-'}</td>
-          <td>${record.check_in || '-'}</td>
-          <td>${record.check_out || '-'}</td>
-          <td>${this.formatLunch(record.lunch_start, record.lunch_end)}</td>
-          <td>${this.formatBreaks(record.breaks)}</td>
-          <td>${record.overtime_hours || '-'}</td>
-          <td>${record.late_minutes || 0}</td>
-          <td>${record.absence ? 'Sim' : 'Não'}</td>
-          <td>${totalH}</td>
-        </tr>
-      `;
-    });
-
-    const totalHoursFormatted = this.formatMinutesToHours(totalHours);
-    html += `
-            </tbody>
-          </table>
-          <div class="summary">
-            <p>Total de Horas Trabalhadas: ${totalHoursFormatted}</p>
-          </div>
-        </body>
-      </html>
-    `;
-
-    return html;
-  }
-
-  private generateCSVContent(): string {
-    const formValue = this.filterForm.getRawValue();
-    let csv = 'Espelho de Ponto\n';
-    csv += `Funcionário,${this.selectedEmployeeName}\n`;
-    csv += `Período,${formValue.start_date} a ${formValue.end_date}\n`;
-    csv += `Data de Emissão,${new Date().toLocaleDateString('pt-BR')}\n\n`;
-    csv += 'Data,Entrada,Saída,Almoço,Pausas,Horas Extras,Atraso (min),Falta,Total Horas\n';
-
-    this.dataSource.forEach((record: EmployeeBeatRecord) => {
-      const date = record.date ? new Date(record.date).toLocaleDateString('pt-BR') : '-';
-      csv += `${date},${record.check_in || '-'},${record.check_out || '-'},${this.formatLunch(record.lunch_start, record.lunch_end)},${this.formatBreaks(record.breaks)},${record.overtime_hours || '-'},${record.late_minutes || 0},${record.absence ? 'Sim' : 'Não'},${this.calculateTotalHours(record)}\n`;
-    });
-
-    return csv;
-  }
-
-  private downloadPDF(content: string, filename: string): void {
     const printWindow = window.open('', '_blank');
     if (printWindow) {
-      printWindow.document.write(content);
+      printWindow.document.write(this.generatePDFContent());
       printWindow.document.close();
       printWindow.print();
     }
   }
 
-  private downloadCSV(content: string, filename: string): void {
-    const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', filename);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }
-
-  public calculateTotalHours(record: EmployeeBeatRecord): string {
-    if (!record.check_in || !record.check_out) return '-';
-
-    try {
-      const [inHour, inMin] = record.check_in.split(':').map(Number);
-      const [outHour, outMin] = record.check_out.split(':').map(Number);
-
-      if (isNaN(inHour) || isNaN(inMin) || isNaN(outHour) || isNaN(outMin)) {
-        return '-';
-      }
-
-      let inMinutes = inHour * 60 + inMin;
-      let outMinutes = outHour * 60 + outMin;
-
-      if (record.lunch_start && record.lunch_end) {
-        const [lunchStartHour, lunchStartMin] = record.lunch_start.split(':').map(Number);
-        const [lunchEndHour, lunchEndMin] = record.lunch_end.split(':').map(Number);
-        const lunchStartMinutes = lunchStartHour * 60 + lunchStartMin;
-        const lunchEndMinutes = lunchEndHour * 60 + lunchEndMin;
-        const lunchDuration = lunchEndMinutes - lunchStartMinutes;
-        outMinutes -= lunchDuration;
-      }
-
-      if (record.breaks && record.breaks.length > 0) {
-        record.breaks.forEach((breakItem: any) => {
-          if (breakItem.start && breakItem.end) {
-            const [breakStartHour, breakStartMin] = breakItem.start.split(':').map(Number);
-            const [breakEndHour, breakEndMin] = breakItem.end.split(':').map(Number);
-            const breakStartMinutes = breakStartHour * 60 + breakStartMin;
-            const breakEndMinutes = breakEndHour * 60 + breakEndMin;
-            const breakDuration = breakEndMinutes - breakStartMinutes;
-            outMinutes -= breakDuration;
-          }
-        });
-      }
-
-      const diffMinutes = outMinutes - inMinutes;
-
-      if (diffMinutes < 0) return '-';
-
-      let totalMinutes = diffMinutes;
-      if (record.overtime_hours) {
-        const [otHours, otMins] = record.overtime_hours.split(':').map(Number);
-        totalMinutes += (otHours * 60) + (otMins || 0);
-      }
-
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-
-      return `${hours}h ${minutes}m`;
-    } catch {
-      return '-';
+  public exportToExcel(): void {
+    if (!this.dataSource?.length) {
+      this.toastService.showToast('Não há dados para exportar', 'warning');
+      return;
     }
+
+    const fv = this.filterForm.getRawValue();
+    const wb = XLSX.utils.book_new();
+
+    const header = [
+      ['Espelho de Ponto'],
+      ['Funcionário', this.selectedEmployeeName],
+      ['Período', `${fv.start_date || 'Início'} a ${fv.end_date || 'Hoje'}`],
+      ['Data de Emissão', new Date().toLocaleDateString('pt-BR')],
+      [],
+      ['Data', 'Entrada', 'Saída', 'Almoço (CLT)', 'Trabalhado', 'Falta'],
+    ];
+
+    const rows = this.dataSource.map(r => [
+      r.date ? new Date(r.date).toLocaleDateString('pt-BR') : '-',
+      r.check_in  ? r.check_in.substring(0, 5)  : '-',
+      r.check_out ? r.check_out.substring(0, 5) : '-',
+      this.lunchLabel(r),
+      r.worked_minutes != null ? this.minutesToHHMM(r.worked_minutes) : '-',
+      r.absence ? 'Sim' : 'Não',
+    ]);
+
+    const total = ['TOTAL', '', '', this.minutesToHHMM(this.totalLunchMinutes), this.minutesToHHMM(this.totalWorkedMinutes), ''];
+    const ws = XLSX.utils.aoa_to_sheet([...header, ...rows, [], total]);
+    ws['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 8 }];
+
+    XLSX.utils.book_append_sheet(wb, ws, 'Espelho de Ponto');
+    XLSX.writeFile(wb, `Espelho_Ponto_${this.selectedEmployeeName || 'Func'}_${new Date().toISOString().split('T')[0]}.xlsx`);
   }
 
-  public formatLunch(lunchStart?: string, lunchEnd?: string): string {
-    if (!lunchStart || !lunchEnd) return '-';
-    return `${lunchStart} - ${lunchEnd}`;
-  }
+  private generatePDFContent(): string {
+    const fv = this.filterForm.getRawValue();
+    const rows = this.dataSource.map(r => `
+      <tr>
+        <td>${r.date ? new Date(r.date).toLocaleDateString('pt-BR') : '-'}</td>
+        <td>${r.check_in  ? r.check_in.substring(0, 5)  : '-'}</td>
+        <td>${r.check_out ? r.check_out.substring(0, 5) : '-'}</td>
+        <td>${this.lunchLabel(r)}</td>
+        <td>${r.worked_minutes != null ? this.minutesToHHMM(r.worked_minutes) : '-'}</td>
+        <td>${r.absence ? 'Sim' : 'Não'}</td>
+      </tr>`).join('');
 
-  public formatBreaks(breaks?: Array<{start: string, end: string}>): string {
-    if (!breaks || breaks.length === 0) return '-';
-    return breaks.map(b => `${b.start} - ${b.end}`).join('; ');
-  }
-
-  private parseHoursToHours(hoursString: string): number {
-    if (!hoursString || hoursString === '-') return 0;
-    try {
-      const [hours, minutes] = hoursString.split('h').map(s => parseInt(s.replace(/\D/g, '')) || 0);
-      return hours * 60 + minutes;
-    } catch {
-      return 0;
-    }
-  }
-
-  private parseHoursToMinutes(hoursString: string): number {
-    return this.parseHoursToHours(hoursString);
-  }
-
-  private formatMinutesToHours(minutes: number): string {
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return `${hours}h ${mins}m`;
+    return `<html><head><meta charset="UTF-8"><style>
+      body{font-family:Arial,sans-serif;margin:20px}h1{color:#333}
+      .info{margin-bottom:20px}table{width:100%;border-collapse:collapse;margin-top:20px}
+      th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#f2f2f2}
+      .summary{margin-top:20px;font-weight:bold}
+    </style></head><body>
+      <h1>Espelho de Ponto</h1>
+      <div class="info">
+        <p><strong>Funcionário:</strong> ${this.selectedEmployeeName}</p>
+        <p><strong>Período:</strong> ${fv.start_date || 'Início'} a ${fv.end_date || 'Hoje'}</p>
+        <p><strong>Emissão:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>
+      </div>
+      <table>
+        <thead><tr><th>Data</th><th>Entrada</th><th>Saída</th><th>Almoço (CLT)</th><th>Trabalhado</th><th>Falta</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="summary">
+        <p>Total Trabalhado: ${this.minutesToHHMM(this.totalWorkedMinutes)}</p>
+        <p>Total Almoço Descontado: ${this.minutesToHHMM(this.totalLunchMinutes)}</p>
+      </div>
+    </body></html>`;
   }
 }

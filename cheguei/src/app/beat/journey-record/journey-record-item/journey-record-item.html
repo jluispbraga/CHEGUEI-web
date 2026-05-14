@@ -13,15 +13,23 @@
       ></app-autocomplete>
       <mat-form-field appearance="fill">
         <mat-label>Data</mat-label>
-        <input matInput type="date" required formControlName="date">
+        <input matInput type="date" required formControlName="date" [max]="today">
       </mat-form-field>
       <mat-form-field appearance="fill">
         <mat-label>Horário de entrada</mat-label>
         <input matInput type="time" required formControlName="check_in">
       </mat-form-field>
       <mat-form-field appearance="fill">
+        <mat-label>Saída para almoço</mat-label>
+        <input matInput type="time" formControlName="lunch_start">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Retorno do almoço</mat-label>
+        <input matInput type="time" formControlName="lunch_end">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
         <mat-label>Horário de saída</mat-label>
-        <input matInput type="time" required formControlName="check_out">
+        <input matInput type="time" formControlName="check_out">
       </mat-form-field>
       <div class="options">
         <button mat-raised-button (click)="navigateTo('/beat/journey-record')">Cancelar</button>
