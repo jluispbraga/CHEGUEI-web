@@ -23,6 +23,8 @@ export class EnterprisesItem extends BaseDirective<Enterprise> {
     super(confComponent);
     this.fbGroup = this.fb.group({
       name: [null, [Validators.required]],
+      legal_name: [null],
+      cnpj: [null],
     })
   }
 

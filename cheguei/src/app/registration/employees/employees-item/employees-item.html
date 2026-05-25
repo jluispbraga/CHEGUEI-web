@@ -22,6 +22,43 @@
       required
     ></app-autocomplete>
 
+    <!-- Dados Profissionais -->
+    <mat-form-field appearance="fill">
+      <mat-label>CPF</mat-label>
+      <input matInput placeholder="000.000.000-00" formControlName="cpf">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Cargo</mat-label>
+      <input matInput placeholder="Ex: Desenvolvedor" formControlName="role">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Salário Base (R$)</mat-label>
+      <input matInput type="number" step="0.01" placeholder="Ex: 3500.00" formControlName="base_salary">
+    </mat-form-field>
+
+    <!-- Vale Transporte -->
+    <div class="vt-section" style="margin-bottom: 16px; padding: 16px; border: 1px solid #e0e0e0; border-radius: 4px;">
+      <mat-checkbox formControlName="transport_voucher" color="primary" style="margin-bottom: 16px;">
+        Optante por Vale Transporte
+      </mat-checkbox>
+
+      @if (fbGroup.get('transport_voucher')?.value) {
+        <div class="vt-fields" style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <mat-form-field appearance="fill" style="flex: 1;">
+            <mat-label>Valor Diário do VT (R$)</mat-label>
+            <input matInput type="number" step="0.01" placeholder="Ex: 15.50" formControlName="transport_voucher_daily_rate">
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" style="flex: 1;">
+            <mat-label>Desconto (%)</mat-label>
+            <input matInput type="number" step="0.1" placeholder="Ex: 6.0" formControlName="transport_voucher_discount_percentage">
+          </mat-form-field>
+        </div>
+      }
+    </div>
+
     <!-- Seção de captura de rosto -->
     <div class="face-section">
       <div class="face-section-header">

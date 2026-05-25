@@ -2,8 +2,18 @@
   <form [formGroup]="fbGroup">
     <mat-card class="fields">
       <mat-form-field appearance="fill">
-        <mat-label>Nome</mat-label>
+        <mat-label>Nome Fantasia</mat-label>
         <input matInput placeholder="Nome" required formControlName="name">
+      </mat-form-field>
+      
+      <mat-form-field appearance="fill">
+        <mat-label>Razão Social</mat-label>
+        <input matInput placeholder="Razão Social" formControlName="legal_name">
+      </mat-form-field>
+      
+      <mat-form-field appearance="fill">
+        <mat-label>CNPJ</mat-label>
+        <input matInput placeholder="00.000.000/0000-00" formControlName="cnpj">
       </mat-form-field>
 
       <div class="options">

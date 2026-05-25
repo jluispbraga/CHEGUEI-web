@@ -52,6 +52,12 @@ export class EmployeesItem extends BaseDirective<Employee> implements OnInit {
     this.fbGroup = this.fb.group({
       user: [null, [Validators.required]],
       enterprise: [null, [Validators.required]],
+      cpf: [null],
+      role: [null],
+      base_salary: [0.0],
+      transport_voucher: [false],
+      transport_voucher_daily_rate: [0.0],
+      transport_voucher_discount_percentage: [6.0],
     });
   }
 
