@@ -54,7 +54,7 @@ export class JourneyRecordItem extends BaseDirective<JourneyRecord> implements O
       // Formatar data para o input date
       if (r.date) {
         const date = new Date(r.date);
-        const formattedDate = date.toISOString().split('T')[0];
+        const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
         this.fbGroup.patchValue({ 
           ...r,
           date: formattedDate,
