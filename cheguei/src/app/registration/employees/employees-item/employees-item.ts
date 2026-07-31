@@ -68,7 +68,7 @@ export class EmployeesItem extends BaseDirective<Employee> implements OnInit {
   }
 
   private getUsers(): void {
-    this.userApi.getHttp()
+    this.userApi.getHttp({ limit: 100 })
       .subscribe((r: OptionPaginatedResult): void => {
         this.users = r;
       });

@@ -1,6 +1,7 @@
 <div class="content">
-  <mat-card class="fields">
-    <form [formGroup]="fbGroup" class="fields">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+
       <!-- Campos do formulário -->
       <app-autocomplete
         [field]="'name'"
@@ -58,68 +59,68 @@
           </div>
         }
       </div>
-    </form>
 
-    <!-- Seção de captura de rosto -->
-    <div class="face-section">
-      <div class="face-section-header">
-        <mat-icon class="face-section-icon">face</mat-icon>
-        <div class="face-section-text">
-          <span class="face-section-title">Rosto do Funcionário</span>
-          <span class="face-section-sub">
-            {{ capturedFacePreview ? 'Foto capturada com sucesso' : 'Registre o rosto para identificação automática' }}
-          </span>
+      <!-- Seção de captura de rosto -->
+      <div class="face-section">
+        <div class="face-section-header">
+          <mat-icon class="face-section-icon">face</mat-icon>
+          <div class="face-section-text">
+            <span class="face-section-title">Rosto do Funcionário</span>
+            <span class="face-section-sub">
+              {{ capturedFacePreview ? 'Foto capturada com sucesso' : 'Registre o rosto para identificação automática' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="face-preview-area">
+          @if (capturedFacePreview) {
+            <!-- Preview da foto capturada -->
+            <div class="face-preview-container">
+              <img
+                [src]="capturedFacePreview"
+                alt="Foto do funcionário"
+                class="face-preview-img"
+              />
+              <div class="face-preview-badge">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+            </div>
+            <div class="face-preview-actions">
+              <button mat-stroked-button class="recapture-btn" (click)="openFaceCapture()">
+                <mat-icon>replay</mat-icon>
+                Tirar Novamente
+              </button>
+              <button mat-stroked-button class="clear-btn" (click)="clearFace()">
+                <mat-icon>delete_outline</mat-icon>
+                Remover
+              </button>
+            </div>
+          } @else {
+            <!-- Placeholder para captura -->
+            <div class="face-placeholder" (click)="openFaceCapture()">
+              <div class="placeholder-icon-wrapper">
+                <mat-icon class="placeholder-icon">add_a_photo</mat-icon>
+              </div>
+              <span class="placeholder-label">Clique para capturar</span>
+            </div>
+          }
         </div>
       </div>
 
-      <div class="face-preview-area">
-        @if (capturedFacePreview) {
-          <!-- Preview da foto capturada -->
-          <div class="face-preview-container">
-            <img
-              [src]="capturedFacePreview"
-              alt="Foto do funcionário"
-              class="face-preview-img"
-            />
-            <div class="face-preview-badge">
-              <mat-icon>check_circle</mat-icon>
-            </div>
-          </div>
-          <div class="face-preview-actions">
-            <button mat-stroked-button class="recapture-btn" (click)="openFaceCapture()">
-              <mat-icon>replay</mat-icon>
-              Tirar Novamente
-            </button>
-            <button mat-stroked-button class="clear-btn" (click)="clearFace()">
-              <mat-icon>delete_outline</mat-icon>
-              Remover
-            </button>
-          </div>
-        } @else {
-          <!-- Placeholder para captura -->
-          <div class="face-placeholder" (click)="openFaceCapture()">
-            <div class="placeholder-icon-wrapper">
-              <mat-icon class="placeholder-icon">add_a_photo</mat-icon>
-            </div>
-            <span class="placeholder-label">Clique para capturar</span>
-          </div>
-        }
+      <!-- Ações do formulário -->
+      <div class="options">
+        <button mat-raised-button (click)="navigateTo('/registration/employees')">
+          Cancelar
+        </button>
+        <button
+          mat-raised-button
+          [disabled]="!fbGroup.valid"
+          (click)="onSubmit()"
+        >
+          Salvar
+        </button>
       </div>
-    </div>
 
-    <!-- Ações do formulário -->
-    <div class="options">
-      <button mat-raised-button (click)="navigateTo('/registration/employees')">
-        Cancelar
-      </button>
-      <button
-        mat-raised-button
-        [disabled]="!fbGroup.valid"
-        (click)="onSubmit()"
-      >
-        Salvar
-      </button>
-    </div>
-
-  </mat-card>
+    </mat-card>
+  </form>
 </div>

@@ -100,6 +100,10 @@
       <button mat-stroked-button (click)="cancel()">
         Cancelar
       </button>
+      <button mat-stroked-button (click)="switchCamera()" [disabled]="isLoading" class="switch-camera-btn">
+        <mat-icon>cameraswitch</mat-icon>
+        Alternar Câmera
+      </button>
       <button
         mat-raised-button
         [disabled]="!isStreaming || isLoading"

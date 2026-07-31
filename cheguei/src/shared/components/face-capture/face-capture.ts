@@ -28,6 +28,7 @@ export class FaceCapture implements OnInit, OnDestroy {
 
   public videoDevices: MediaDeviceInfo[] = [];
   public selectedDeviceId: string = '';
+  public currentFacingMode: 'user' | 'environment' = 'user';
   public capturedImage: string | null = null;
   public isStreaming = false;
   public isLoading = false;
@@ -80,14 +81,20 @@ export class FaceCapture implements OnInit, OnDestroy {
     this.errorMessage = null;
 
     try {
+      const videoConstraints: MediaTrackConstraints = this.selectedDeviceId
+        ? {
+            deviceId: { exact: this.selectedDeviceId },
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+          }
+        : {
+            facingMode: this.currentFacingMode,
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+          };
+
       this.stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          deviceId: this.selectedDeviceId
-            ? { exact: this.selectedDeviceId }
-            : undefined,
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-        },
+        video: videoConstraints,
       });
 
       // O ViewChild pode não estar disponível imediatamente; usar setTimeout 0
@@ -105,6 +112,19 @@ export class FaceCapture implements OnInit, OnDestroy {
       this.isLoading = false;
       this.errorMessage = `Não foi possível iniciar a câmera: ${err.message}`;
     }
+  }
+
+  /** Alterna ciclicamente entre as câmeras conectadas ou alterna o modo de câmera */
+  public async switchCamera(): Promise<void> {
+    if (this.videoDevices.length > 1) {
+      const currentIndex = this.videoDevices.findIndex(d => d.deviceId === this.selectedDeviceId);
+      const nextIndex = (currentIndex + 1) % this.videoDevices.length;
+      this.selectedDeviceId = this.videoDevices[nextIndex].deviceId;
+    } else {
+      this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
+      this.selectedDeviceId = '';
+    }
+    await this.startStream();
   }
 
   /** Troca de câmera quando o usuário seleciona outro dispositivo */
