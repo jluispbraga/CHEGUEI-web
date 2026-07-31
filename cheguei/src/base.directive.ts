@@ -63,7 +63,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public data: any;
 
-  public router: Router = new Router();
+  public router: Router = inject(Router);
 
   public activateRoute: string = this.router.url;
 

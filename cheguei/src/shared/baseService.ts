@@ -16,7 +16,7 @@ export class BaseService<T> {
     return BASE_URL + this.Url;
   }
 
-  public router: Router = new Router();
+  public router: Router = inject(Router);
 
   public typeEvent: string = TYPE_EVENT.GET;
 
