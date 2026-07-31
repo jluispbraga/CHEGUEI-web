@@ -268,7 +268,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     let patchUrl: string = `${this.fullUrl}/`;
     
     // Garante que o ID esteja nos parâmetros para o serializerParams incluí-lo na URL
-    const finalParams = (typeof params === 'object') ? { ...params, id } : { id };
+    const finalParams = (params && typeof params === 'object' && !Array.isArray(params)) ? { ...params, id } : { id };
     
     if (finalParams) {
       const serialized: string = this.serializerParams(finalParams);
@@ -292,7 +292,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     let deleteUrl: string = `${this.fullUrl}/`;
     
     // Garante que o ID esteja nos parâmetros
-    const finalParams = (typeof params === 'object') ? { ...params, id } : { id };
+    const finalParams = (params && typeof params === 'object' && !Array.isArray(params)) ? { ...params, id } : { id };
 
     if (finalParams) {
       const serialized: string = this.serializerParams(finalParams);
