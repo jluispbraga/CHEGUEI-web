@@ -75,7 +75,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public userJson = this.storage.get('user', null);
 
-  public user: User = this.userJson ? JSON.parse(this.userJson) as User : null;
+  public get user(): User | null { try { return this.userJson ? JSON.parse(this.userJson) as User : null; } catch (_) { return null; } }
 
   public fbGroup: FormGroup = new FormGroup({})
 
