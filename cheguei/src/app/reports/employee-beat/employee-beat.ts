@@ -78,6 +78,7 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
   }
 
   public onFilter(): void {
+    this.isLoading = true;
     if (this.filterForm.get('employee')?.invalid) {
       this.toastService.showToast('Selecione um funcionário', 'error');
       return;
