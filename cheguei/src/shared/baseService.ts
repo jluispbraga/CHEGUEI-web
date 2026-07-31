@@ -140,12 +140,12 @@ export class BaseService<T> {
     if (this.typeEvent == TYPE_EVENT.PATCH) {
       this.patchHttp(id, params, body).subscribe({
         next: (): void => this.toastService.showToast('Atualizado com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(r?.error?.detail || r?.error?.message || 'Erro no servidor', 'error')
       })
     } else {
       this.postHttp(params, body).subscribe({
         next: (): void => this.toastService.showToast('Salvo com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(r?.error?.detail || r?.error?.message || 'Erro no servidor', 'error')
       })
     }
   }
