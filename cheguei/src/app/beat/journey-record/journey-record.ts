@@ -54,7 +54,7 @@ export class JourneyRecord extends BaseDirective<JourneyRecordModel> implements 
 
     dialogRef.afterClosed().subscribe(result => {
       if (result && record.id) {
-        this.service.patchHttp(record.id, {id: record.id}, {is_active: !record.is_active}).subscribe({
+        this.service.patchHttp(record.id, {id: record.id}, {is_active: !record.is_active}).pipe(first()).subscribe({
           next: () => {
             this.toastService.showToast(`Registro ${pastTense} com sucesso.`, 'success');
             this.ngOnInit();
