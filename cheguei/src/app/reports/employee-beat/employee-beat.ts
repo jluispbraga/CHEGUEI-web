@@ -129,6 +129,17 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
 
+  private formatDate(dateVal: any): string {
+    if (!dateVal) return '-';
+    if (typeof dateVal === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+      const [y, m, d] = dateVal.split('-');
+      return `${d}/${m}/${y}`;
+    }
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return '-';
+    return d.toLocaleDateString('pt-BR');
+  }
+
   // ── Exportação ─────────────────────────────────────────────────────────────
 
   public exportToPDF(): void {
@@ -163,7 +174,7 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     ];
 
     const rows = this.dataSource.map(r => [
-      r.date ? new Date(r.date).toLocaleDateString('pt-BR') : '-',
+      this.formatDate(r.date),
       r.check_in  ? r.check_in.substring(0, 5)  : '-',
       r.check_out ? r.check_out.substring(0, 5) : '-',
       this.lunchLabel(r),
@@ -176,7 +187,9 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     ws['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 8 }];
 
     XLSX.utils.book_append_sheet(wb, ws, 'Espelho de Ponto');
-    XLSX.writeFile(wb, `Espelho_Ponto_${this.selectedEmployeeName || 'Func'}_${new Date().toISOString().split('T')[0]}.xlsx`);
+    const safeName = (this.selectedEmployeeName || 'Func').replace(/\s+/g, '_');
+    XLSX.writeFile(wb, `Espelho_Ponto_${safeName}_${new Date().toISOString().split('T')[0]}.xlsx`);
+    this.toastService.showToast('Espelho de Ponto exportado para Excel com sucesso!', 'success');
   }
 
   private generatePDFContent(): string {
