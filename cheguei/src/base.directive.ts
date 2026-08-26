@@ -63,9 +63,11 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public data: any;
 
-  public router: Router = new Router();
+  public router: Router = inject(Router);
 
-  public activateRoute: string = this.router.url;
+  get activateRoute(): string {
+    return this.router.url;
+  }
 
   public toastService: ToastService = inject(ToastService);
 
@@ -134,11 +136,18 @@ export abstract class BaseDirective<T = any> implements OnInit {
     this.checkEventType();
   }
 
+  public getIdFromRoute(): string {
+    const cleanUrl = this.activateRoute.split('?')[0];
+    const segments = cleanUrl.split('/').filter(Boolean);
+    const last = segments.pop() || '';
+    return last === 'new' ? '' : last;
+  }
+
   private checkEventType(): void {
-    if (this.activateRoute.includes('new')) {
-      this.typeEvent = TYPE_EVENT.POST
-    } else if (!this.activateRoute.includes('new') && this.conf.hasEditPage) {
-      this.typeEvent = TYPE_EVENT.PATCH
+    if (this.activateRoute.includes('/new') || this.activateRoute.endsWith('new')) {
+      this.typeEvent = TYPE_EVENT.POST;
+    } else if (this.conf.hasEditPage) {
+      this.typeEvent = TYPE_EVENT.PATCH;
     }
   }
 
@@ -179,19 +188,21 @@ export abstract class BaseDirective<T = any> implements OnInit {
   }
 
   public ngOnInit(): void {
+    this.checkEventType();
     const params = {
       'is_active': !this.showInactive(),
       ...(this.conf.params as object)
     };
     if (this.conf.getOnInit) this.getHttp(params).subscribe(r => this.data = r);
-    if (this.typeEvent == TYPE_EVENT.PATCH && this.conf.hasEditPage) this.updateFG()
+    if (this.typeEvent == TYPE_EVENT.PATCH && this.conf.hasEditPage) this.updateFG();
   }
 
   public updateFG(): void {
-    const id: string = this.activateRoute.split('/').pop()
+    const id: string = this.getIdFromRoute();
+    if (!id) return;
     this.getHttp({id}).subscribe(r => {
-      this.data = r
-      this.fbGroup.patchValue(r)
+      this.data = r;
+      this.fbGroup.patchValue(r);
     });
   }
 
@@ -314,7 +325,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public postOrPatch(
     params: {} = this.conf.params, body: {},
-    id: string | number = this.activateRoute.split('/').pop() ?? null): void {
+    id: string | number = this.getIdFromRoute()): void {
     if (this.typeEvent == TYPE_EVENT.PATCH) {
       this.patchHttp(id, params, body).subscribe({
         next: (): void => this.toastService.showToast('Atualizado com sucesso', 'success'),

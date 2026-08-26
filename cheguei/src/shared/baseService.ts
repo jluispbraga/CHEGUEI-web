@@ -16,11 +16,13 @@ export class BaseService<T> {
     return BASE_URL + this.Url;
   }
 
-  public router: Router = new Router();
+  public router: Router = inject(Router);
 
   public typeEvent: string = TYPE_EVENT.GET;
 
-  public activateRoute: string = this.router.url;
+  get activateRoute(): string {
+    return this.router.url;
+  }
 
   get Url(): string {
     return this._url;
@@ -94,10 +96,11 @@ export class BaseService<T> {
       );
   }
 
-  public patchHttp(id: string | number, params: {} = this.serviceParams, body: {}, responseType: {} = {responseType: 'json'}) {
+  public patchHttp(id: string | number, params: any = this.serviceParams, body: {}, responseType: {} = {responseType: 'json'}) {
     let patchUrl: string = `${this.fullUrl}/`;
-    if (params) {
-      const serialized: string = this.serializerParams(params);
+    const finalParams = (typeof params === 'object') ? { ...params, id } : { id };
+    if (finalParams) {
+      const serialized: string = this.serializerParams(finalParams);
       patchUrl += serialized;
       if (!patchUrl.includes('?') && !patchUrl.endsWith('/')) {
         patchUrl += '/';
@@ -114,10 +117,11 @@ export class BaseService<T> {
       );
   }
 
-  public deleteHttp(id: string | number, params: {} = this.serviceParams) {
+  public deleteHttp(id: string | number, params: any = this.serviceParams) {
     let deleteUrl: string = `${this.fullUrl}/`;
-    if (params) {
-      const serialized: string = this.serializerParams(params);
+    const finalParams = (typeof params === 'object') ? { ...params, id } : { id };
+    if (finalParams) {
+      const serialized: string = this.serializerParams(finalParams);
       deleteUrl += serialized;
       if (!deleteUrl.includes('?') && !deleteUrl.endsWith('/')) {
         deleteUrl += '/';
@@ -136,7 +140,7 @@ export class BaseService<T> {
 
   public postOrPatch(
     params: {} = this.serviceParams, body: {},
-    id: string | number = this.activateRoute.split('/').pop() ?? null): void {
+    id: string | number = this.activateRoute.split('?')[0].split('/').filter(Boolean).pop() ?? null): void {
     if (this.typeEvent == TYPE_EVENT.PATCH) {
       this.patchHttp(id, params, body).subscribe({
         next: (): void => this.toastService.showToast('Atualizado com sucesso', 'success'),

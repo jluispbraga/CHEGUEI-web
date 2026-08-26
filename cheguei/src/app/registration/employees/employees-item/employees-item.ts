@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {BaseDirective, OPTIONS} from '../../../../base.directive';
+import {BaseDirective, OPTIONS, TYPE_EVENT} from '../../../../base.directive';
 import {Employee} from '../../../../models/employee';
 import {FormBuilder, Validators} from '@angular/forms';
 import {MATERIAL_MODULES} from '../../../../shared/imports/modules';
@@ -65,6 +65,44 @@ export class EmployeesItem extends BaseDirective<Employee> implements OnInit {
     super.ngOnInit();
     this.getUsers();
     this.getEnterprise();
+
+    this.fbGroup.get('user')?.valueChanges.subscribe((userVal: any) => {
+      const uId = typeof userVal === 'object' ? userVal?.id : userVal;
+      if (uId && uId !== this.selectedUserId) {
+        this.selectedUserId = uId;
+        this.loadUserFace(uId);
+      }
+    });
+  }
+
+  public override updateFG(): void {
+    const id: string = this.getIdFromRoute();
+    if (!id) return;
+    this.getHttp({id}).subscribe((r: any) => {
+      if (!r) return;
+      this.data = r;
+      this.fbGroup.patchValue(r);
+      const userId = typeof r?.user === 'object' ? r.user?.id : r?.user;
+      if (userId) {
+        this.selectedUserId = userId;
+        this.loadUserFace(userId);
+      }
+    });
+  }
+
+  public loadUserFace(userId: number): void {
+    if (!userId) return;
+    this.userApi.getHttp({id: userId}).subscribe((user: any) => {
+      if (user?.face_images) {
+        this.capturedFaceBase64 = user.face_images;
+        this.capturedFacePreview = user.face_images.startsWith('data:')
+          ? user.face_images
+          : `data:image/jpeg;base64,${user.face_images}`;
+      } else {
+        this.capturedFacePreview = null;
+        this.capturedFaceBase64 = null;
+      }
+    });
   }
 
   private getUsers(): void {
@@ -138,12 +176,40 @@ export class EmployeesItem extends BaseDirective<Employee> implements OnInit {
 
   public onSubmit(): void {
     const params = {};
-    const body: any = this.fbGroup.getRawValue();
+    const rawBody: any = this.fbGroup.getRawValue();
+    const body: any = { ...rawBody };
+    if (typeof body.user === 'object' && body.user !== null) {
+      body.user = body.user.id;
+    }
+    if (typeof body.enterprise === 'object' && body.enterprise !== null) {
+      body.enterprise = body.enterprise.id;
+    }
 
-    // No onSubmit do Employee, não enviamos face_images pois elas pertencem ao User
-    // Elas já foram enviadas via saveFaceToUser ou serão enviadas se for um novo cadastro
-    // Se for um novo funcionário, precisamos garantir que o User seja criado primeiro ou enviado junto
-    
-    this.postOrPatch(params, body);
+    const id = this.getIdFromRoute();
+    if (this.typeEvent === TYPE_EVENT.PATCH && id) {
+      this.patchHttp(id, params, body).subscribe({
+        next: (): void => {
+          this.toastService.showToast('Funcionário atualizado com sucesso.', 'success');
+          this.navigateTo('/registration/employees');
+        },
+        error: (): void => {
+          this.toastService.showToast('Erro ao atualizar funcionário.', 'error');
+        }
+      });
+    } else {
+      this.postHttp(params, body).subscribe({
+        next: (res): void => {
+          if (res) {
+            this.toastService.showToast('Funcionário cadastrado com sucesso.', 'success');
+            this.navigateTo('/registration/employees');
+          } else {
+            this.toastService.showToast('Erro ao cadastrar funcionário.', 'error');
+          }
+        },
+        error: (): void => {
+          this.toastService.showToast('Erro ao cadastrar funcionário.', 'error');
+        }
+      });
+    }
   }
 }

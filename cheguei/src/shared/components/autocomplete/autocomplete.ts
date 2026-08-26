@@ -31,6 +31,9 @@ export class Autocomplete implements OnInit, OnChanges {
 
   public ngOnInit(): void {
     this.updateValueFromForm();
+    this.formGroup?.get(this.fControlName)?.valueChanges.subscribe(() => {
+      this.updateValueFromForm();
+    });
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
@@ -42,15 +45,23 @@ export class Autocomplete implements OnInit, OnChanges {
   private updateValueFromForm(): void {
     if (!this.formGroup || !this.options) return;
     
-    const controlValue = this.formGroup.get(this.fControlName)?.value;
-    if (controlValue) {
+    const rawControlValue = this.formGroup.get(this.fControlName)?.value;
+    if (rawControlValue !== null && rawControlValue !== undefined && rawControlValue !== '') {
+      const controlValue = typeof rawControlValue === 'object' 
+        ? (rawControlValue[this.reference] ?? rawControlValue.id ?? rawControlValue) 
+        : rawControlValue;
+        
       const option = this.options.results?.find((opt: any) => {
-        return opt[this.reference] === controlValue || opt[this.reference] === String(controlValue);
+        return opt[this.reference] === controlValue || 
+               opt[this.reference] === String(controlValue) || 
+               String(opt[this.reference]) === String(controlValue);
       });
       
       if (option) {
         this.value = this.getDisplayValue(option);
       }
+    } else {
+      this.value = '';
     }
   }
 
