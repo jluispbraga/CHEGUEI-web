@@ -85,6 +85,12 @@ export abstract class BaseDirective<T = any> implements OnInit {
   /** Sinal para controlar se deve mostrar registros inativos (apenas para admins) */
   public showInactive = signal<boolean>(false);
 
+  /** Alterna o filtro de exibição de inativos e recarrega os dados */
+  public toggleShowInactive(): void {
+    this.showInactive.set(!this.showInactive());
+    this.ngOnInit();
+  }
+
   /** Verifica se o usuário logado é administrador */
   public get isAdmin(): boolean {
     return this.user?.is_superuser || this.user?.is_staff || false;

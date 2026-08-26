@@ -6,10 +6,13 @@
       </button>
 
       @if (isAdmin) {
-        <button mat-stroked-button (click)="toggleShowInactive()" [class.active-filter]="showInactive()">
-          <mat-icon>{{ showInactive() ? 'visibility' : 'visibility_off' }}</mat-icon>
-          {{ showInactive() ? 'Esconder Inativos' : 'Mostrar Inativos' }}
-        </button>
+        <mat-slide-toggle
+          [checked]="showInactive()"
+          (change)="toggleShowInactive()"
+          color="primary"
+          class="inactive-toggle">
+          Mostrar Inativos
+        </mat-slide-toggle>
       }
     </div>
   </div>

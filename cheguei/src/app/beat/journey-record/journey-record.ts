@@ -31,11 +31,6 @@ export class JourneyRecord extends BaseDirective<JourneyRecordModel> implements 
     super(confComponent);
   }
 
-  public toggleShowInactive(): void {
-    this.showInactive.set(!this.showInactive());
-    this.ngOnInit();
-  }
-
   public onToggleActive(record: JourneyRecordModel): void {
     const action = record.is_active ? 'Desativar' : 'Reativar';
     const color = record.is_active ? 'warn' : 'primary';

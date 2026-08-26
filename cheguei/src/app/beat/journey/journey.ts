@@ -30,11 +30,6 @@ export class Journey extends BaseDirective implements OnInit {
     super(confComponent);
   }
 
-  public toggleShowInactive(): void {
-    this.showInactive.set(!this.showInactive());
-    this.ngOnInit();
-  }
-
   public onToggleActive(journey: any): void {
     const action = journey.is_active ? 'Desativar' : 'Reativar';
     const color = journey.is_active ? 'warn' : 'primary';
