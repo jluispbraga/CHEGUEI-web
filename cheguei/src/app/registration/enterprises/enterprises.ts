@@ -30,12 +30,6 @@ export class Enterprises extends BaseDirective<Enterprise> implements OnInit {
     super(confComponent);
   }
 
-  /** Altera o estado de visualização de inativos */
-  public toggleShowInactive(): void {
-    this.showInactive.set(!this.showInactive());
-    this.ngOnInit();
-  }
-
   public onToggleActive(enterprise: any): void {
     const action = enterprise.is_active ? 'Desativar' : 'Reativar';
     const color = enterprise.is_active ? 'warn' : 'primary';

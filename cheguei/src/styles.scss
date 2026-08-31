@@ -191,7 +191,7 @@ input::placeholder {
   color: var(--color-muted);
 }
 
-button {
+button:not(.mdc-switch) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -210,7 +210,7 @@ button {
   overflow: hidden !important;
 }
 
-button::before {
+button:not(.mdc-switch)::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -223,7 +223,7 @@ button::before {
   transition: width 0.6s, height 0.6s;
 }
 
-button:hover::before {
+button:not(.mdc-switch):hover::before {
   width: 300px;
   height: 300px;
 }
@@ -453,8 +453,9 @@ mat-card.module-card {
     align-self: flex-end !important;
     display: flex;
     gap: var(--spacing-md);
+    align-items: center;
 
-    button {
+    button:not(.mdc-switch) {
       min-width: 150px !important;
       width: auto !important;
     }

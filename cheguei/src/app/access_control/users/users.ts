@@ -31,11 +31,6 @@ export class Users extends BaseDirective<User> implements OnInit {
     super(confComponent);
   }
 
-  public toggleShowInactive(): void {
-    this.showInactive.set(!this.showInactive());
-    this.ngOnInit();
-  }
-
   public onToggleActive(user: User): void {
     if (user.username === 'admin' && user.is_active) {
       this.toastService.showToast('O usuário admin não pode ser desativado.', 'error');

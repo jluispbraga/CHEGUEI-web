@@ -33,11 +33,6 @@ export class Employees extends BaseDirective<Employee> implements OnInit {
     super(confComponent);
   }
 
-  public toggleShowInactive(): void {
-    this.showInactive.set(!this.showInactive());
-    this.ngOnInit();
-  }
-
   public onToggleActive(employee: any): void {
     const action = employee.is_active ? 'Desativar' : 'Reativar';
     const color = employee.is_active ? 'warn' : 'primary';

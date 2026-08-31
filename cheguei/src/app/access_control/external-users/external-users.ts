@@ -31,11 +31,6 @@ export class ExternalUsers extends BaseDirective<User> implements OnInit {
     super(confComponent);
   }
 
-  public toggleShowInactive(): void {
-    this.showInactive.set(!this.showInactive());
-    this.ngOnInit();
-  }
-
   public onToggleActive(user: User): void {
     const action = user.is_active ? 'Desativar' : 'Reativar';
     const color = user.is_active ? 'warn' : 'primary';

@@ -16,6 +16,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 export const MATERIAL_MODULES = [
   MatToolbarModule,
@@ -37,4 +38,5 @@ export const MATERIAL_MODULES = [
   MatTooltipModule,
   MatDialogModule,
   MatProgressSpinnerModule,
+  MatSlideToggleModule,
 ]

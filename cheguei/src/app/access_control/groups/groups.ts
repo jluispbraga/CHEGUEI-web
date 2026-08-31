@@ -30,11 +30,6 @@ export class Groups extends BaseDirective<Group> implements OnInit {
     super(confComponent);
   }
 
-  public toggleShowInactive(): void {
-    this.showInactive.set(!this.showInactive());
-    this.ngOnInit();
-  }
-
   public onToggleActive(group: Group): void {
     const action = group.is_active ? 'Desativar' : 'Reativar';
     const color = group.is_active ? 'warn' : 'primary';
