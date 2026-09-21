@@ -25,7 +25,7 @@ export class UsersItem  extends BaseDirective<User> {
       name: [null, [Validators.required]],
       username: [null, [Validators.required]],
       email: [null, [Validators.required, Validators.email]],
-      password: ["123456"],
+      password: [null, [Validators.required, Validators.minLength(6)]],
       is_staff: [true],
     })
   }
