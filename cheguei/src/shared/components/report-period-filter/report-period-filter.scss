@@ -1,0 +1,15 @@
+:host {
+  display: contents;
+}
+
+mat-form-field {
+  flex: 1;
+  min-width: 200px;
+}
+
+.period-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #b91c1c;
+  font-size: var(--font-size-sm);
+}
