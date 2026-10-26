@@ -95,9 +95,11 @@ export abstract class BaseDirective<T = any> implements OnInit {
   /** Paginador da listagem, quando a tela possui um. */
   protected readonly paginator = viewChild(MatPaginator);
 
-  /** Alterna o filtro de exibição de inativos e recarrega os dados */
+  /** Alterna o filtro de exibição de inativos e recarrega os dados a partir da primeira página */
   public toggleShowInactive(): void {
     this.showInactive.set(!this.showInactive());
+    const paginator = this.paginator();
+    if (paginator) paginator.pageIndex = 0;
     this.ngOnInit();
   }
 
@@ -152,10 +154,13 @@ export abstract class BaseDirective<T = any> implements OnInit {
     }
   }
 
-  /** Filtros enviados em toda carga da listagem (inicial e paginação). */
+  /**
+   * Filtros enviados em toda carga da listagem (inicial e paginação).
+   * Sem o toggle, lista só ativos; com o toggle, lista ativos e inativos (sem filtro).
+   */
   protected buildListFilters(): object {
     return {
-      'is_active': !this.showInactive(),
+      ...(this.showInactive() ? {} : {'is_active': true}),
       ...(this.conf.params as object)
     };
   }
