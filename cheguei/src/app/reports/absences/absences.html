@@ -26,7 +26,7 @@
         ></app-autocomplete>
 
         <mat-form-field appearance="fill">
-          <mat-label>Data Inicial *</mat-label>
+          <mat-label>Data Inicial</mat-label>
           <input matInput type="date" required formControlName="start_date">
           @if (filterForm.get('start_date')?.hasError('required') && filterForm.get('start_date')?.touched) {
             <mat-error>Data inicial é obrigatória</mat-error>
@@ -34,7 +34,7 @@
         </mat-form-field>
 
         <mat-form-field appearance="fill">
-          <mat-label>Data Final *</mat-label>
+          <mat-label>Data Final</mat-label>
           <input matInput type="date" required formControlName="end_date">
           @if (filterForm.get('end_date')?.hasError('required') && filterForm.get('end_date')?.touched) {
             <mat-error>Data final é obrigatória</mat-error>
