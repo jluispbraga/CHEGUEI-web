@@ -4,7 +4,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {ComponentType} from '@angular/cdk/overlay';
 import {BASE_URL} from './enviroment';
 import {HttpClient, HttpErrorResponse, HttpUserEvent} from '@angular/common/http';
-import {catchError, Observable, of, tap, throwError} from 'rxjs';
+import {catchError, Observable, tap, throwError} from 'rxjs';
 import {ToastService} from './services/toast.service';
 import {StorageService} from './services/storage.service';
 import {Location} from '@angular/common';
@@ -95,11 +95,6 @@ export abstract class BaseDirective<T = any> implements OnInit {
   /** Paginador da listagem, quando a tela possui um. */
   protected readonly paginator = viewChild(MatPaginator);
 
-  /** Sem o toggle, lista só ativos; com o toggle, lista ativos e inativos (sem filtro). */
-  private get activeFilter(): object {
-    return this.showInactive() ? {} : {'is_active': true};
-  }
-
   /** Alterna o filtro de exibição de inativos e recarrega os dados a partir da primeira página */
   public toggleShowInactive(): void {
     this.showInactive.set(!this.showInactive());
@@ -159,12 +154,22 @@ export abstract class BaseDirective<T = any> implements OnInit {
     }
   }
 
-  public pageChanged(event: PageEvent) {
-    const params = {
-      'offset': event.pageIndex,
-      'limit': event.pageSize,
-      ...this.activeFilter,
+  /**
+   * Filtros enviados em toda carga da listagem (inicial e paginação).
+   * Sem o toggle, lista só ativos; com o toggle, lista ativos e inativos (sem filtro).
+   */
+  protected buildListFilters(): object {
+    return {
+      ...(this.showInactive() ? {} : {'is_active': true}),
       ...(this.conf.params as object)
+    };
+  }
+
+  public pageChanged({pageIndex, pageSize}: PageEvent) {
+    const params = {
+      'offset': pageIndex * pageSize,
+      'limit': pageSize,
+      ...this.buildListFilters()
     }
     this.loadData(params)
   }
@@ -199,10 +204,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
   }
 
   public ngOnInit(): void {
-    const params = {
-      ...this.activeFilter,
-      ...(this.conf.params as object)
-    };
+    const params = this.buildListFilters();
     if (this.conf.getOnInit) this.loadData(params);
     if (this.typeEvent == TYPE_EVENT.PATCH && this.conf.hasEditPage) this.updateFG()
   }
@@ -294,12 +296,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
         postUrl += '/';
       }
     }
-    return this.http.post<T>(postUrl, body, responseType)
-      .pipe(
-        catchError(err => {
-          return of(null as T);
-        })
-      );
+    return this.http.post<T>(postUrl, body, responseType);
   }
 
   public patchHttp(id: string | number, params: any = this.conf.params, body: {}, responseType: {} = {responseType: 'json'}) {

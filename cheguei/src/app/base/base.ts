@@ -1,11 +1,14 @@
-import {Component, effect, signal, WritableSignal} from '@angular/core';
+import {Component, inject, signal, WritableSignal} from '@angular/core';
+import {BreakpointObserver} from '@angular/cdk/layout';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
+import {filter, finalize, map} from 'rxjs';
 import {NavigationEnd, RouterOutlet} from '@angular/router';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {filter} from 'rxjs';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {Menu} from '../../models/menu';
 import {BaseDirective} from '../../base.directive';
 import {moduleByKey, resolveModuleFromUrl} from '../../shared/modules';
+import {BaseService} from '../../shared/baseService';
+import {User} from '../../models/usuario';
 
 @Component({
   selector: 'app-base',
@@ -20,6 +23,14 @@ export class Base extends BaseDirective{
 
   public menus: WritableSignal<Menu[]> = signal([])
   public isOpen: boolean = false;
+  public userApi: BaseService<User>;
+
+  /** Telas pequenas (≤ 768px) usam toolbar compacta + gaveta lateral. */
+  public readonly isHandset = toSignal(
+    inject(BreakpointObserver).observe('(max-width: 768px)').pipe(map(state => state.matches)),
+    {initialValue: false}
+  );
+  public isNavOpen: boolean = false;
 
   constructor() {
     super();
@@ -55,11 +66,22 @@ export class Base extends BaseDirective{
   }
 
   public setModule(module: string){
+    this.applyModule(module);
+    const slug = this.moduleToSlug(module);
+    this.navigateTo(`/module/${slug}`);
+  }
+
+  private applyModule(module: string): void {
     this.actualModule.set(module);
     this.storage.set('actualModule', module);
     this.getMenus();
-    const slug = this.moduleToSlug(module);
-    this.navigateTo(`/module/${slug}`);
+  }
+
+  /** Navegação pela gaveta mobile: ativa o módulo do menu escolhido e fecha a gaveta. */
+  public goToFromNav(module: string, menu: Menu): void {
+    this.isNavOpen = false;
+    this.applyModule(module);
+    this.goTo(menu);
   }
 
   public setMenu(menu: string){
@@ -68,8 +90,12 @@ export class Base extends BaseDirective{
   }
 
   public logOut(): void {
-    this.storage.del('user');
-    this.navigateTo('/login');
+    this.userApi.postHttp('logout', {})
+      .pipe(finalize(() => {
+        this.storage.del('user');
+        this.navigateTo('/login');
+      }))
+      .subscribe({error: () => {}});
   }
 
   public goTo(menu: Menu): void {

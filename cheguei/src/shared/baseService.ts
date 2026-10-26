@@ -1,10 +1,11 @@
-import {catchError, from, Observable, of, tap, throwError} from 'rxjs';
+import {catchError, from, Observable, tap, throwError} from 'rxjs';
 import {HttpClient, HttpErrorResponse, HttpUserEvent} from '@angular/common/http';
 import {TYPE_EVENT} from '../base.directive';
 import {ToastService} from '../services/toast.service';
 import {inject} from '@angular/core';
 import {BASE_URL} from '../enviroment';
 import {Router} from '@angular/router';
+import {apiErrorMessage} from './http/api-error';
 
 export class BaseService<T> {
   private toastService: ToastService = inject(ToastService);
@@ -86,12 +87,7 @@ export class BaseService<T> {
         postUrl += '/';
       }
     }
-    return this.http.post<T>(postUrl, body, responseType)
-      .pipe(
-        catchError(err => {
-          return of(null as T);
-        })
-      );
+    return this.http.post<T>(postUrl, body, responseType);
   }
 
   public patchHttp(id: string | number, params: {} = this.serviceParams, body: {}, responseType: {} = {responseType: 'json'}) {
@@ -140,12 +136,12 @@ export class BaseService<T> {
     if (this.typeEvent == TYPE_EVENT.PATCH) {
       this.patchHttp(id, params, body).subscribe({
         next: (): void => this.toastService.showToast('Atualizado com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(apiErrorMessage(r, 'Erro ao atualizar'), 'error')
       })
     } else {
       this.postHttp(params, body).subscribe({
         next: (): void => this.toastService.showToast('Salvo com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(apiErrorMessage(r, 'Erro ao salvar'), 'error')
       })
     }
   }
