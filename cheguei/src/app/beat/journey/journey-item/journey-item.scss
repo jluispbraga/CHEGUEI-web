@@ -1,0 +1,7 @@
+// Início e término sempre na mesma linha (antes o término quebrava sozinho).
+.time-range {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--spacing-lg);
+}
