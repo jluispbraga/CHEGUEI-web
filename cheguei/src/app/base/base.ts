@@ -1,8 +1,8 @@
 import {Component, effect, inject, signal, WritableSignal} from '@angular/core';
 import {BreakpointObserver} from '@angular/cdk/layout';
-import {toSignal} from '@angular/core/rxjs-interop';
-import {map} from 'rxjs';
-import {RouterOutlet} from '@angular/router';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
+import {filter, map} from 'rxjs';
+import {NavigationEnd, RouterOutlet} from '@angular/router';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {Menu} from '../../models/menu';
 import {BaseDirective} from '../../base.directive';
