@@ -210,6 +210,13 @@ button:not(.mdc-switch) {
   overflow: hidden !important;
 }
 
+// Ação secundária (ex.: Cancelar) como botão de texto, abaixo do Salvar na hierarquia visual.
+button.btn-text:not(.mdc-switch),
+button.btn-text:not(.mdc-switch):hover {
+  background-color: transparent !important;
+  color: var(--color-primary) !important;
+}
+
 button:not(.mdc-switch)::before {
   content: '';
   position: absolute;
@@ -532,14 +539,16 @@ mat-card.module-card {
     color: var(--color-success);
   }
 
+  // Slate-600 sobre slate-200: contraste ≥ 4.5:1 (WCAG AA) para texto pequeno.
   &.inactive {
-    background-color: var(--color-muted-light);
-    color: var(--color-muted);
+    background-color: var(--color-border);
+    color: #475569;
   }
 }
 
+// A inatividade é sinalizada pelo badge e por um fundo levemente acinzentado;
+// o texto e os botões da linha mantêm o contraste normal.
 .row-inactive {
-  opacity: 0.6;
   background-color: var(--color-background-light) !important;
 }
 
@@ -711,5 +720,22 @@ table {
       width: 100%;
       justify-content: center;
     }
+  }
+}
+
+// Toasts (MatSnackBar via ToastService) — cores com contraste >= 4.5:1 com texto branco (WCAG AA)
+.mat-mdc-snack-bar-container.toast {
+  --mat-snack-bar-container-color: #1f2937;
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+
+  &.toast-success { --mat-snack-bar-container-color: #1b7f3b; }
+  &.toast-error { --mat-snack-bar-container-color: #b91c1c; }
+  &.toast-warning { --mat-snack-bar-container-color: #b45309; }
+
+  // O estilo global de <button> pinta todos os botões de azul; a ação "Fechar" é um botão de texto.
+  button {
+    background-color: transparent !important;
+    color: var(--mat-snack-bar-button-color) !important;
   }
 }

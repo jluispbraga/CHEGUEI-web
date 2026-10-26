@@ -2,6 +2,7 @@ import {Component} from '@angular/core';
 import {FormBuilder, Validators} from "@angular/forms";
 import {finalize} from 'rxjs';
 import {MATERIAL_MODULES} from '../../../../shared/imports/modules';
+import {FormHeader} from '../../../../shared/components/form-header/form-header';
 import {BaseDirective, OPTIONS, TYPE_EVENT} from '../../../../base.directive';
 import {Enterprise} from '../../../../models/enterprise';
 import {URLS} from '../../../../URLS';
@@ -19,6 +20,7 @@ const confComponent: OPTIONS = {
   selector: 'app-enterprises-item',
   imports: [
     ...MATERIAL_MODULES,
+    FormHeader,
   ],
   templateUrl: './enterprises-item.html',
   styleUrl: './enterprises-item.scss'

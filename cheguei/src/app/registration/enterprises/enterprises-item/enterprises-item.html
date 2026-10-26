@@ -1,6 +1,7 @@
 <div class="content">
   <form [formGroup]="fbGroup">
     <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Nova empresa" editTitle="Editar empresa"></app-form-header>
       <mat-form-field appearance="fill">
         <mat-label>Nome Fantasia</mat-label>
         <input matInput placeholder="Nome" required formControlName="name">
@@ -21,8 +22,8 @@
       </mat-form-field>
 
       <div class="options">
-        <button mat-raised-button (click)="navigateTo('/registration/enterprises')">Cancelar</button>
-        <button mat-raised-button
+        <button mat-button type="button" class="btn-text" (click)="navigateTo('/registration/enterprises')">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit"
                 [disabled]="!fbGroup.valid || isSaving"
                 (click)="onSubmit()">Salvar</button>
       </div>
