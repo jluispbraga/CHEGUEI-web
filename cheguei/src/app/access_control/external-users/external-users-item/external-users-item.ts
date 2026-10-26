@@ -9,6 +9,7 @@ import {BaseService} from '../../../../shared/baseService';
 import {Enterprise} from '../../../../models/enterprise';
 import {OptionPaginatedResult} from '../../../../shared/components/autocomplete/autocomplete';
 import {passwordValidators, withoutEmptyPassword} from '../../../../shared/validators/password';
+import {apiErrorMessage} from '../../../../shared/http/api-error';
 
 const confComponent: OPTIONS = {
   endpoint: URLS.USER,

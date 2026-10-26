@@ -6,6 +6,7 @@ import {User} from '../../../../models/usuario';
 import {URLS} from '../../../../URLS';
 import {FormBuilder, Validators} from '@angular/forms';
 import {passwordValidators, withoutEmptyPassword} from '../../../../shared/validators/password';
+import {apiErrorMessage} from '../../../../shared/http/api-error';
 
 const confComponent: OPTIONS = {
   endpoint: URLS.USER,
