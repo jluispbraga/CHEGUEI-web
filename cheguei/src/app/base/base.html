@@ -1,5 +1,18 @@
 <div class="app-wrapper">
   <mat-toolbar>
+    @if (isHandset()) {
+    <div class="navigations">
+      <button mat-icon-button class="menu-button" aria-label="Abrir menu" (click)="isNavOpen = !isNavOpen">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="current-module">{{ getModuleDisplayName(actualModule()) }}</span>
+    </div>
+    <div class="user-class">
+      <button class="logout" mat-icon-button aria-label="Sair" (click)="logOut()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+    } @else {
     <div class="navigations">
       @if (canGoBack()) {
         <button mat-icon-button (click)="goBack()" class="back-button" title="Voltar">
@@ -37,9 +50,23 @@
         Sair
       </button>
     </div>
+    }
   </mat-toolbar>
 
-  <div class="content-wrapper">
-    <router-outlet></router-outlet>
-  </div>
+  <mat-sidenav-container class="content-wrapper">
+    <mat-sidenav class="mobile-nav" mode="over" [opened]="isHandset() && isNavOpen" (closed)="isNavOpen = false">
+      <nav aria-label="Menu principal">
+        <p class="nav-user">{{ user?.name }}</p>
+        @for (module of MODULES_MENUS; track module.module) {
+          <p class="nav-module">{{ getModuleDisplayName(module.module) }}</p>
+          @for (menu of module.menus; track menu.route) {
+            <button mat-button type="button" (click)="goToFromNav(module.module, menu)">{{ menu.name }}</button>
+          }
+        }
+      </nav>
+    </mat-sidenav>
+    <mat-sidenav-content>
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
 </div>
