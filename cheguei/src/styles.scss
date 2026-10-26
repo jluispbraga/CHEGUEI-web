@@ -210,6 +210,13 @@ button:not(.mdc-switch) {
   overflow: hidden !important;
 }
 
+// Ação secundária (ex.: Cancelar) como botão de texto, abaixo do Salvar na hierarquia visual.
+button.btn-text:not(.mdc-switch),
+button.btn-text:not(.mdc-switch):hover {
+  background-color: transparent !important;
+  color: var(--color-primary) !important;
+}
+
 button:not(.mdc-switch)::before {
   content: '';
   position: absolute;
@@ -534,14 +541,16 @@ mat-card.module-card {
     color: var(--color-success);
   }
 
+  // Slate-600 sobre slate-200: contraste ≥ 4.5:1 (WCAG AA) para texto pequeno.
   &.inactive {
-    background-color: var(--color-muted-light);
-    color: var(--color-muted);
+    background-color: var(--color-border);
+    color: #475569;
   }
 }
 
+// A inatividade é sinalizada pelo badge e por um fundo levemente acinzentado;
+// o texto e os botões da linha mantêm o contraste normal.
 .row-inactive {
-  opacity: 0.6;
   background-color: var(--color-background-light) !important;
 }
 
