@@ -13,13 +13,17 @@
       
       <mat-form-field appearance="fill">
         <mat-label>CNPJ</mat-label>
-        <input matInput placeholder="00.000.000/0000-00" formControlName="cnpj">
+        <input matInput placeholder="00.000.000/0000-00" formControlName="cnpj" inputmode="numeric"
+               maxlength="18" (input)="onCnpjInput()">
+        @if (fbGroup.get('cnpj')?.hasError('cnpj')) {
+          <mat-error>CNPJ inválido</mat-error>
+        }
       </mat-form-field>
 
       <div class="options">
         <button mat-raised-button (click)="navigateTo('/registration/enterprises')">Cancelar</button>
         <button mat-raised-button
-                [disabled]="!fbGroup.valid"
+                [disabled]="!fbGroup.valid || isSaving"
                 (click)="onSubmit()">Salvar</button>
       </div>
     </mat-card>
