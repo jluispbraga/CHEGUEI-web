@@ -20,7 +20,7 @@ export class Home extends BaseDirective implements OnInit {
     super.ngOnInit();
   }
 
-  public getDescritpion(module: string): string {
+  public getDescription(module: string): string {
     return this.moduleDescriptions[module]
   }
 
