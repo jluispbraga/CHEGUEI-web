@@ -13,7 +13,11 @@
         <mat-label>E-mail</mat-label>
         <input matInput placeholder="E-mail" required formControlName="email">
       </mat-form-field>
-      <strong class="password">Senha padrão: nome#diames</strong>
+      <mat-form-field appearance="fill">
+        <mat-label>Senha</mat-label>
+        <input matInput type="password" autocomplete="new-password" formControlName="password">
+        <mat-hint>Mínimo de 8 caracteres. Na edição, deixe em branco para manter a senha atual.</mat-hint>
+      </mat-form-field>
 
       <div class="options">
         <button mat-raised-button (click)="navigateTo('/access_control/user/')">Cancelar</button>
