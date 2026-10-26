@@ -1,6 +1,7 @@
 import {Component} from '@angular/core';
 import {FormBuilder, Validators} from '@angular/forms';
 import {MATERIAL_MODULES} from '../../../../shared/imports/modules';
+import {FormHeader} from '../../../../shared/components/form-header/form-header';
 import {BaseDirective, OPTIONS} from '../../../../base.directive';
 import {URLS} from '../../../../URLS';
 import {Group} from '../../../../models/group';
@@ -16,6 +17,7 @@ const confComponent: OPTIONS = {
   selector: 'app-groups-item',
   imports: [
     ...MATERIAL_MODULES,
+    FormHeader,
     PermissionComponent,
   ],
   templateUrl: './groups-item.html',
