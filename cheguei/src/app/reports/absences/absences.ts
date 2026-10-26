@@ -9,6 +9,7 @@ import {OptionPaginatedResult} from '../../../shared/components/autocomplete/aut
 import {Employee} from '../../../models/employee';
 import {DatePipe} from '@angular/common';
 import {defaultPeriod, periodControls, periodRangeValidator} from '../../../shared/components/report-period-filter/report-period';
+import {toApiDate} from '../../../shared/i18n/pt-br-date-adapter';
 
 interface Absence {
   id?: string;
@@ -79,8 +80,8 @@ export class Absences extends BaseDirective<Absence> implements OnInit {
 
     const formValue = this.filterForm.getRawValue();
     const params: any = {
-      start_date: formValue.start_date,
-      end_date: formValue.end_date,
+      start_date: toApiDate(formValue.start_date),
+      end_date: toApiDate(formValue.end_date),
     };
 
     if (formValue.employee) {

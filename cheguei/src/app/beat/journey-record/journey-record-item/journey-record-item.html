@@ -14,7 +14,14 @@
       ></app-autocomplete>
       <mat-form-field appearance="fill">
         <mat-label>Data</mat-label>
-        <input matInput type="date" required formControlName="date" [max]="today">
+        <input matInput [matDatepicker]="datePicker" required formControlName="date" [max]="today" placeholder="dd/mm/aaaa">
+        <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        @if (fbGroup.get('date')?.hasError('matDatepickerParse')) {
+          <mat-error>Data inválida (use dd/mm/aaaa)</mat-error>
+        } @else if (fbGroup.get('date')?.hasError('matDatepickerMax')) {
+          <mat-error>A data não pode ser futura</mat-error>
+        }
       </mat-form-field>
       <mat-form-field appearance="fill">
         <mat-label>Horário de entrada</mat-label>

@@ -1,0 +1,96 @@
+@use '@angular/material' as mat;
+
+:root {
+  @include mat.datepicker-overrides((
+    calendar-container-background-color: var(--color-background),
+    calendar-container-text-color: var(--color-secondary),
+    calendar-container-shape: var(--border-radius-md),
+    calendar-container-elevation-shadow: 0 10px 25px rgba(0, 0, 0, 0.18),
+    calendar-text-font: var(--font-family-base),
+    calendar-header-text-color: var(--color-muted),
+    calendar-header-divider-color: var(--color-border),
+    calendar-body-label-text-color: var(--color-muted),
+    calendar-period-button-text-color: var(--color-secondary),
+    calendar-period-button-icon-color: var(--color-secondary),
+    calendar-navigation-button-icon-color: var(--color-secondary),
+    calendar-date-text-color: var(--color-secondary),
+    calendar-date-disabled-state-text-color: var(--color-muted-light),
+    calendar-date-hover-state-background-color: var(--color-light-blue),
+    calendar-date-focus-state-background-color: var(--color-light-blue),
+    calendar-date-selected-state-background-color: var(--color-primary),
+    calendar-date-selected-state-text-color: var(--color-background),
+    calendar-date-today-outline-color: var(--color-primary),
+    calendar-date-today-selected-state-outline-color: var(--color-background),
+    toggle-icon-color: var(--color-primary),
+    toggle-active-state-icon-color: var(--color-primary-dark),
+  ));
+}
+
+// O reset global de <button> (styles.scss) pintaria cada dia do calendário e o ícone do campo
+// como botão primário; aqui eles voltam a ser transparentes e o Material aplica as cores acima.
+.mat-datepicker-content button:not(.mdc-switch),
+.mat-datepicker-toggle button:not(.mdc-switch) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  gap: 0 !important;
+
+  &::before {
+    display: none;
+  }
+}
+
+.mat-datepicker-content {
+  .mat-calendar-body-cell {
+    position: absolute !important;
+    display: block !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  // O estilo global de <table> (styles.scss) recolore o cabeçalho e troca o padding das células;
+  // o Material dimensiona cada dia pelo padding vertical (50% / 7 colunas, igual nas visões de mês e ano).
+  .mat-calendar-table {
+    th {
+      background: none;
+      color: var(--color-muted) !important;
+      padding: 0 0 var(--spacing-sm) !important;
+      text-align: center;
+      position: static;
+    }
+
+    td {
+      padding: 0 !important;
+      border-bottom: none;
+    }
+
+    td.mat-calendar-body-cell-container,
+    td.mat-calendar-body-label {
+      padding: 7.1428571429% 0 !important;
+    }
+
+    tr:hover td {
+      background-color: transparent;
+    }
+  }
+
+  .mat-calendar-period-button {
+    padding: 0 var(--spacing-sm) !important;
+  }
+
+  // Botão "Fechar calendário" só existe para leitores de tela (aparece ao receber foco pelo teclado).
+  .mat-datepicker-close-button.cdk-visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.mat-datepicker-toggle button:not(.mdc-switch) {
+  padding: 0 !important;
+}

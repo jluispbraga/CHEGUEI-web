@@ -3,6 +3,7 @@ import {FaceCapture} from '../components/face-capture/face-capture';
 import {ConfirmDialog} from '../components/confirm-dialog/confirm-dialog';
 import {LoadError} from '../components/load-error/load-error';
 import {FormHeader} from '../components/form-header/form-header';
+import {ReportPeriodFilter} from '../components/report-period-filter/report-period-filter';
 
 export const SHARED_COMPONENTS = [
   Autocomplete,
@@ -10,4 +11,5 @@ export const SHARED_COMPONENTS = [
   ConfirmDialog,
   LoadError,
   FormHeader,
+  ReportPeriodFilter,
 ]

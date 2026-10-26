@@ -9,6 +9,8 @@ import {OptionPaginatedResult} from '../../../../shared/components/autocomplete/
 import {Journey} from '../../../../models/journey';
 import {SHARED_COMPONENTS} from '../../../../shared/imports/components';
 import {apiErrorMessage} from '../../../../shared/http/api-error';
+import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from '@angular/material/datepicker';
+import {PT_BR_DATEPICKER_PROVIDERS, toApiDate} from '../../../../shared/i18n/pt-br-date-adapter';
 
 const confComponent: OPTIONS = {
   endpoint: URLS.JOURNEY_RECORD,
@@ -19,8 +21,12 @@ const confComponent: OPTIONS = {
   selector: 'app-journey-record-item',
   imports: [
     ...MATERIAL_MODULES,
-    ...SHARED_COMPONENTS
+    ...SHARED_COMPONENTS,
+    MatDatepicker,
+    MatDatepickerInput,
+    MatDatepickerToggle,
   ],
+  providers: PT_BR_DATEPICKER_PROVIDERS,
   templateUrl: './journey-record-item.html',
   styleUrl: './journey-record-item.scss'
 })
@@ -80,6 +86,7 @@ export class JourneyRecordItem extends BaseDirective<JourneyRecord> implements O
   public onSubmit(): void {
     const params = {}
     const body = this.fbGroup.getRawValue()
+    body.date = toApiDate(body.date)
     if (this.typeEvent === TYPE_EVENT.PATCH) {
       const id = this.activateRoute.split('/').pop();
       this.patchHttp(id, params, body).subscribe({
