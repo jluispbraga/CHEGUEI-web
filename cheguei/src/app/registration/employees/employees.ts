@@ -1,5 +1,6 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
+import {LoadError} from '../../../shared/components/load-error/load-error';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {URLS} from '../../../URLS';
 import {Employee} from '../../../models/employee';
@@ -19,6 +20,7 @@ const confComponent: OPTIONS = {
   selector: 'app-employees',
   imports: [
     ...MATERIAL_MODULES,
+    LoadError,
   ],
   templateUrl: './employees.html',
   styleUrl: './employees.scss'

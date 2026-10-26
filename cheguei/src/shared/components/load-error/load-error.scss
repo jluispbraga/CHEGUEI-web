@@ -1,0 +1,10 @@
+.load-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: var(--color-error-light);
+  color: #991b1b;
+}

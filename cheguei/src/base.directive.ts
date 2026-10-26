@@ -4,7 +4,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {ComponentType} from '@angular/cdk/overlay';
 import {BASE_URL} from './enviroment';
 import {HttpClient, HttpErrorResponse, HttpUserEvent} from '@angular/common/http';
-import {catchError, from, Observable, of, tap, throwError} from 'rxjs';
+import {catchError, Observable, of, tap, throwError} from 'rxjs';
 import {ToastService} from './services/toast.service';
 import {StorageService} from './services/storage.service';
 import {Location} from '@angular/common';
@@ -12,6 +12,7 @@ import {User} from './models/usuario';
 import {FormGroup} from '@angular/forms';
 import {PageEvent} from '@angular/material/paginator';
 import {MODULES_MENUS} from './shared/modules_menus';
+import {apiErrorMessage} from './shared/http/api-error';
 
 export enum TYPE_EVENT {
   POST = '1',
@@ -81,6 +82,9 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public actualModule: WritableSignal<string> = signal(this.storage.get('actualModule') || 'CONTROLE_ACESSO')
   public actualMenu: WritableSignal<string> = signal(this.storage.get('actualMenu'))
+
+  /** Mensagem do último erro de carregamento da listagem (null quando carregou com sucesso). */
+  public loadError = signal<string | null>(null);
 
   /** Sinal para controlar se deve mostrar registros inativos (apenas para admins) */
   public showInactive = signal<boolean>(false);
@@ -155,7 +159,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
       'is_active': !this.showInactive(),
       ...(this.conf.params as object)
     }
-    this.getHttp(params).subscribe((r: T) => this.data = r)
+    this.loadData(params)
   }
 
   public navigateTo(route: string): void {
@@ -189,15 +193,34 @@ export abstract class BaseDirective<T = any> implements OnInit {
       'is_active': !this.showInactive(),
       ...(this.conf.params as object)
     };
-    if (this.conf.getOnInit) this.getHttp(params).subscribe(r => this.data = r);
+    if (this.conf.getOnInit) this.loadData(params);
     if (this.typeEvent == TYPE_EVENT.PATCH && this.conf.hasEditPage) this.updateFG()
   }
 
   public updateFG(): void {
     const id: string = this.activateRoute.split('/').pop()
-    this.getHttp({id}).subscribe(r => {
-      this.data = r
-      this.fbGroup.patchValue(r)
+    this.getHttp({id}).subscribe({
+      next: r => {
+        this.data = r
+        this.fbGroup.patchValue(r)
+      },
+      error: err => this.toastService.showToast(apiErrorMessage(err, 'Não foi possível carregar o registro.'), 'error')
+    });
+  }
+
+  /** Carrega a listagem distinguindo falha de carregamento (loadError) de lista vazia. */
+  protected loadData(params: {}): void {
+    this.getHttp(params).subscribe({
+      next: r => {
+        this.data = r;
+        this.loadError.set(null);
+      },
+      error: err => {
+        this.data = undefined;
+        const message = apiErrorMessage(err, 'Não foi possível carregar os dados.');
+        this.loadError.set(message);
+        this.toastService.showToast(message, 'error');
+      }
     });
   }
 
@@ -237,7 +260,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
   }
 
 
-  public getHttp(params: {} = this.conf.params, responseType: {} = {responseType: 'json'}) {
+  public getHttp(params: {} = this.conf.params, responseType: {} = {responseType: 'json'}): Observable<any> {
     let getUrl: string = `${this.fullUrl}/`;
     if (params) {
       const serialized: string = this.serializerParams(params);
@@ -248,8 +271,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     }
     return this.http.get<T>(getUrl, responseType)
       .pipe(
-        tap(response => response as HttpUserEvent<T[]>),
-        catchError(ex => from([]))
+        tap(response => response as HttpUserEvent<T[]>)
       );
   }
 
@@ -324,12 +346,12 @@ export abstract class BaseDirective<T = any> implements OnInit {
     if (this.typeEvent == TYPE_EVENT.PATCH) {
       this.patchHttp(id, params, body).subscribe({
         next: (): void => this.toastService.showToast('Atualizado com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(apiErrorMessage(r, 'Erro ao atualizar'), 'error')
       })
     } else {
       this.postHttp(params, body).subscribe({
         next: (): void => this.toastService.showToast('Salvo com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(apiErrorMessage(r, 'Erro ao salvar'), 'error')
       })
     }
   }
