@@ -3,6 +3,9 @@ import {RouterOutlet} from '@angular/router';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {Menu} from '../../models/menu';
 import {BaseDirective} from '../../base.directive';
+import {BaseService} from '../../shared/baseService';
+import {URLS} from '../../URLS';
+import {finalize} from 'rxjs';
 
 @Component({
   selector: 'app-base',
@@ -17,6 +20,8 @@ export class Base extends BaseDirective{
 
   public menus: WritableSignal<Menu[]> = signal([])
   public isOpen: boolean = false;
+
+  private readonly userApi: BaseService<void> = new BaseService<void>(URLS.USER);
 
   constructor() {
     super();
@@ -59,8 +64,12 @@ export class Base extends BaseDirective{
   }
 
   public logOut(): void {
-    this.storage.del('user');
-    this.navigateTo('/login');
+    this.userApi.postHttp('logout', {})
+      .pipe(finalize(() => {
+        this.storage.del('user');
+        this.navigateTo('/login');
+      }))
+      .subscribe({error: () => {}});
   }
 
   public goTo(menu: Menu): void {
