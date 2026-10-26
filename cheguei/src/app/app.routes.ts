@@ -10,11 +10,6 @@ export const routes: Routes = [
     component: Login
   },
   {
-    path: '*',
-    redirectTo: 'login',
-    pathMatch: 'full',
-  },
-  {
     path: '',
     component: Base,
     canActivate: [authGuard],
@@ -49,6 +44,10 @@ export const routes: Routes = [
         loadChildren: () => import("./reports/reports.route").then(m => m.ROUTES),
       },
     ]
+  },
+  {
+    path: '**',
+    redirectTo: 'home',
   },
 ];
 

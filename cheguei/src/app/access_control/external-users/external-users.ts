@@ -1,6 +1,7 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
+import {LoadError} from '../../../shared/components/load-error/load-error';
 import {URLS} from '../../../URLS';
 import {User} from '../../../models/usuario';
 import {MatDialog} from '@angular/material/dialog';
@@ -17,6 +18,7 @@ const confComponent: OPTIONS = {
   selector: 'app-external-users',
   imports: [
     ...MATERIAL_MODULES,
+    LoadError,
   ],
   templateUrl: './external-users.html',
   styleUrl: './external-users.scss'
@@ -52,7 +54,7 @@ export class ExternalUsers extends BaseDirective<User> implements OnInit {
         this.service.patchHttp(user.id, {id: user.id}, {is_active: !user.is_active}).subscribe({
           next: () => {
             this.toastService.showToast(`Usuário externo ${pastTense} com sucesso.`, 'success');
-            this.ngOnInit();
+            this.reload();
           },
           error: () => this.toastService.showToast(`Erro ao ${action.toLowerCase()} usuário externo.`, 'error')
         });
