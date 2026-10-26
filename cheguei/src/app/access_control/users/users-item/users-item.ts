@@ -5,6 +5,7 @@ import {BaseDirective, OPTIONS, TYPE_EVENT} from '../../../../base.directive';
 import {User} from '../../../../models/usuario';
 import {URLS} from '../../../../URLS';
 import {FormBuilder, Validators} from '@angular/forms';
+import {passwordValidators, withoutEmptyPassword} from '../../../../shared/validators/password';
 import {apiErrorMessage} from '../../../../shared/http/api-error';
 
 const confComponent: OPTIONS = {
@@ -28,14 +29,14 @@ export class UsersItem  extends BaseDirective<User> {
       name: [null, [Validators.required]],
       username: [null, [Validators.required]],
       email: [null, [Validators.required, Validators.email]],
-      password: [null, [Validators.required, Validators.minLength(6)]],
+      password: [null, passwordValidators(this.typeEvent === TYPE_EVENT.POST)],
       is_staff: [true],
     })
   }
 
   public onSubmit(): void {
     const params = {}
-    const body = this.fbGroup.getRawValue()
+    const body = withoutEmptyPassword(this.fbGroup.getRawValue())
     if (this.typeEvent === TYPE_EVENT.PATCH) {
       this.patchHttp(this.activateRoute.split('/').pop(), params, body).subscribe({
         next: () => {

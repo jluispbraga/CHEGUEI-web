@@ -8,6 +8,7 @@ import {FormBuilder, Validators} from '@angular/forms';
 import {BaseService} from '../../../../shared/baseService';
 import {Enterprise} from '../../../../models/enterprise';
 import {OptionPaginatedResult} from '../../../../shared/components/autocomplete/autocomplete';
+import {passwordValidators, withoutEmptyPassword} from '../../../../shared/validators/password';
 import {apiErrorMessage} from '../../../../shared/http/api-error';
 
 const confComponent: OPTIONS = {
@@ -38,7 +39,7 @@ export class ExternalUsersItem extends BaseDirective<User> implements OnInit {
       name: [null, [Validators.required]],
       username: [null, [Validators.required]],
       email: [null, [Validators.required, Validators.email]],
-      password: ['123456'],
+      password: [null, passwordValidators(this.typeEvent === TYPE_EVENT.POST)],
       enterprise: [null],
     });
   }
@@ -56,7 +57,7 @@ export class ExternalUsersItem extends BaseDirective<User> implements OnInit {
 
   public onSubmit(): void {
     const { enterprise, ...userFields } = this.fbGroup.getRawValue();
-    const body = { ...userFields, is_staff: false };
+    const body = withoutEmptyPassword({ ...userFields, is_staff: false });
 
     if (this.typeEvent === TYPE_EVENT.POST) {
       this.postHttp({}, body).subscribe({
