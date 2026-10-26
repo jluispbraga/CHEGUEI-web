@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
+import {LoadError} from '../../../shared/components/load-error/load-error';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {URLS} from '../../../URLS';
 import {JourneyRecord as JourneyRecordModel} from '../../../models/journey-record';
@@ -17,6 +18,7 @@ const confComponent: OPTIONS = {
   selector: 'app-journey-record',
   imports: [
     ...MATERIAL_MODULES,
+    LoadError,
   ],
   templateUrl: './journey-record.html',
   styleUrl: './journey-record.scss'
@@ -52,7 +54,7 @@ export class JourneyRecord extends BaseDirective<JourneyRecordModel> implements 
         this.service.patchHttp(record.id, {id: record.id}, {is_active: !record.is_active}).subscribe({
           next: () => {
             this.toastService.showToast(`Registro ${pastTense} com sucesso.`, 'success');
-            this.ngOnInit();
+            this.reload();
           },
           error: () => this.toastService.showToast(`Erro ao ${action.toLowerCase()} registro.`, 'error')
         });

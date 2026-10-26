@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {BaseDirective} from '../../base.directive';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
+import {moduleByKey} from '../../shared/modules';
 
 @Component({
   selector: 'app-home',
@@ -11,13 +12,6 @@ import {MATERIAL_MODULES} from '../../shared/imports/modules';
   styleUrl: './home.scss'
 })
 export class Home extends BaseDirective implements OnInit {
-  public override moduleSlugMap: { [key: string]: string } = {
-    'CONTROLE_ACESSO': 'controle-acesso',
-    'CADASTROS': 'cadastros',
-    'PONTO': 'ponto',
-    'RELATORIOS': 'relatorios'
-  };
-
   constructor() {
     super();
   }
@@ -35,7 +29,7 @@ export class Home extends BaseDirective implements OnInit {
   }
 
   public goToModule(module: string): void {
-    const url = `/module/${this.moduleSlugMap[module]}`
+    const url = `/module/${moduleByKey(module)?.slug}`
     this.actualModule.set(module);
     this.storage.set('actualModule', module);
     this.navigateTo(url)

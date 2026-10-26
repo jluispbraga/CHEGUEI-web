@@ -27,17 +27,9 @@
           required
         ></app-autocomplete>
 
-        <mat-form-field appearance="fill">
-          <mat-label>Data Inicial</mat-label>
-          <input matInput type="date" formControlName="start_date">
-        </mat-form-field>
+        <app-report-period-filter [formGroup]="filterForm"></app-report-period-filter>
 
-        <mat-form-field appearance="fill">
-          <mat-label>Data Final</mat-label>
-          <input matInput type="date" formControlName="end_date">
-        </mat-form-field>
-
-        <button mat-raised-button color="primary" (click)="onFilter()">
+        <button mat-raised-button color="primary" [disabled]="!filterForm.valid" (click)="onFilter()">
           <mat-icon>search</mat-icon>
           Filtrar
         </button>
@@ -98,6 +90,7 @@
         </div>
       }
 
+      <app-load-error [message]="loadError()"></app-load-error>
       <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
 
         <ng-container matColumnDef="employee">

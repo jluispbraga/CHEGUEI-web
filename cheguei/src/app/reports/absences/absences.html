@@ -17,29 +17,14 @@
         <app-autocomplete
           [field]="'name'"
           [reference]="'id'"
-          [placeholder]="'Funcionário *'"
+          [placeholder]="'Funcionário (opcional)'"
           [formGroup]="filterForm"
           [fControlName]="'employee'"
           [options]="employees"
           [expand]="'user'"
-          required
         ></app-autocomplete>
 
-        <mat-form-field appearance="fill">
-          <mat-label>Data Inicial</mat-label>
-          <input matInput type="date" required formControlName="start_date">
-          @if (filterForm.get('start_date')?.hasError('required') && filterForm.get('start_date')?.touched) {
-            <mat-error>Data inicial é obrigatória</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="fill">
-          <mat-label>Data Final</mat-label>
-          <input matInput type="date" required formControlName="end_date">
-          @if (filterForm.get('end_date')?.hasError('required') && filterForm.get('end_date')?.touched) {
-            <mat-error>Data final é obrigatória</mat-error>
-          }
-        </mat-form-field>
+        <app-report-period-filter [formGroup]="filterForm"></app-report-period-filter>
 
         <button mat-raised-button color="primary"
                 [disabled]="!filterForm.valid"
@@ -79,6 +64,7 @@
 
   <mat-card class="table-container">
     <h3>Faltas</h3>
+    <app-load-error [message]="loadError()"></app-load-error>
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
       <ng-container matColumnDef="date">
         <th mat-header-cell *matHeaderCellDef> Data</th>
@@ -120,7 +106,7 @@
                      [pageSize]="10"
                      [pageSizeOptions]="[5, 10, 25, 100]"
                      (page)="pageChanged($event)"
-                     aria-label="Select page">
+                     aria-label="Selecionar página">
       </mat-paginator>
     }
   </mat-card>
