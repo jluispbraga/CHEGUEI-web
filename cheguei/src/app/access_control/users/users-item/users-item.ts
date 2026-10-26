@@ -4,6 +4,7 @@ import {BaseDirective, OPTIONS, TYPE_EVENT} from '../../../../base.directive';
 import {User} from '../../../../models/usuario';
 import {URLS} from '../../../../URLS';
 import {FormBuilder, Validators} from '@angular/forms';
+import {apiErrorMessage} from '../../../../shared/http/api-error';
 
 const confComponent: OPTIONS = {
   endpoint: URLS.USER,
@@ -39,19 +40,15 @@ export class UsersItem  extends BaseDirective<User> {
           this.toastService.showToast('Usuário atualizado com sucesso.', 'success');
           this.navigateTo('/access_control/user/');
         },
-        error: () => this.toastService.showToast('Erro ao atualizar usuário.', 'error')
+        error: (err) => this.toastService.showToast(apiErrorMessage(err, 'Erro ao atualizar usuário.'), 'error')
       });
     } else {
       this.postHttp(params, body).subscribe({
-        next: (res) => {
-          if (res) {
-            this.toastService.showToast('Usuário cadastrado com sucesso.', 'success');
-            this.navigateTo('/access_control/user/');
-          } else {
-            this.toastService.showToast('Erro ao cadastrar usuário. Verifique os dados.', 'error');
-          }
+        next: () => {
+          this.toastService.showToast('Usuário cadastrado com sucesso.', 'success');
+          this.navigateTo('/access_control/user/');
         },
-        error: () => this.toastService.showToast('Erro ao cadastrar usuário.', 'error')
+        error: (err) => this.toastService.showToast(apiErrorMessage(err, 'Erro ao cadastrar usuário.'), 'error')
       });
     }
   }

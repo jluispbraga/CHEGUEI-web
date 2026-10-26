@@ -5,6 +5,7 @@ import {URLS} from '../../../URLS';
 import {Group} from '../../../models/group';
 import {Permission} from '../../../models/permission';
 import {MatCheckboxChange} from '@angular/material/checkbox';
+import {apiErrorMessage} from '../../../shared/http/api-error';
 
 const confComponent: OPTIONS = {
   endpoint: URLS.PERMISSION,
@@ -41,7 +42,11 @@ export class PermissionComponent extends BaseDirective<Permission>{
       'permission_id': permission.id,
     }
     this.postHttp(event.checked ? 'associate_group' : 'disassociate_group', payload).pipe()
-      .subscribe((): void => {
+      .subscribe({
+        error: (err): void => {
+          event.source.checked = !event.checked;
+          this.toastService.showToast(apiErrorMessage(err, 'Erro ao alterar permissão'), 'error');
+        }
       })
   }
 }

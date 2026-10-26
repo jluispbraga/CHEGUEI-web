@@ -4,7 +4,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {ComponentType} from '@angular/cdk/overlay';
 import {BASE_URL} from './enviroment';
 import {HttpClient, HttpErrorResponse, HttpUserEvent} from '@angular/common/http';
-import {catchError, from, Observable, of, tap, throwError} from 'rxjs';
+import {catchError, from, Observable, tap, throwError} from 'rxjs';
 import {ToastService} from './services/toast.service';
 import {StorageService} from './services/storage.service';
 import {Location} from '@angular/common';
@@ -12,6 +12,7 @@ import {User} from './models/usuario';
 import {FormGroup} from '@angular/forms';
 import {PageEvent} from '@angular/material/paginator';
 import {MODULES_MENUS} from './shared/modules_menus';
+import {apiErrorMessage} from './shared/http/api-error';
 
 export enum TYPE_EVENT {
   POST = '1',
@@ -262,12 +263,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
         postUrl += '/';
       }
     }
-    return this.http.post<T>(postUrl, body, responseType)
-      .pipe(
-        catchError(err => {
-          return of(null as T);
-        })
-      );
+    return this.http.post<T>(postUrl, body, responseType);
   }
 
   public patchHttp(id: string | number, params: any = this.conf.params, body: {}, responseType: {} = {responseType: 'json'}) {
@@ -324,12 +320,12 @@ export abstract class BaseDirective<T = any> implements OnInit {
     if (this.typeEvent == TYPE_EVENT.PATCH) {
       this.patchHttp(id, params, body).subscribe({
         next: (): void => this.toastService.showToast('Atualizado com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(apiErrorMessage(r, 'Erro ao atualizar'), 'error')
       })
     } else {
       this.postHttp(params, body).subscribe({
         next: (): void => this.toastService.showToast('Salvo com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(apiErrorMessage(r, 'Erro ao salvar'), 'error')
       })
     }
   }
