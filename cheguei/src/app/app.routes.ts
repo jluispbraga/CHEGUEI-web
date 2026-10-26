@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import {Login} from './login/login';
 import {Base} from './base/base';
 import {Home} from './home/home';
+import {authGuard} from '../services/auth.guard';
 
 export const routes: Routes = [
   {
@@ -16,6 +17,7 @@ export const routes: Routes = [
   {
     path: '',
     component: Base,
+    canActivate: [authGuard],
     children: [
       {
         path: "",

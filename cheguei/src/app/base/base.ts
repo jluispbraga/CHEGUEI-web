@@ -1,8 +1,9 @@
-import {Component, effect, signal, WritableSignal} from '@angular/core';
+import {Component, effect, inject, signal, WritableSignal} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {Menu} from '../../models/menu';
 import {BaseDirective} from '../../base.directive';
+import {AuthService} from '../../services/auth.service';
 
 @Component({
   selector: 'app-base',
@@ -17,6 +18,8 @@ export class Base extends BaseDirective{
 
   public menus: WritableSignal<Menu[]> = signal([])
   public isOpen: boolean = false;
+
+  private readonly auth = inject(AuthService);
 
   constructor() {
     super();
@@ -59,7 +62,7 @@ export class Base extends BaseDirective{
   }
 
   public logOut(): void {
-    this.storage.del('user');
+    this.auth.clearSession();
     this.navigateTo('/login');
   }
 
