@@ -1,10 +1,12 @@
 import {Component, effect, inject, signal, WritableSignal} from '@angular/core';
 import {NavigationEnd, RouterOutlet} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {filter} from 'rxjs';
+import {filter, finalize} from 'rxjs';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {Menu} from '../../models/menu';
 import {BaseDirective} from '../../base.directive';
+import {BaseService} from '../../shared/baseService';
+import {URLS} from '../../URLS';
 import {moduleByKey, resolveModuleFromUrl} from '../../shared/modules';
 import {AuthService} from '../../services/auth.service';
 
@@ -22,7 +24,7 @@ export class Base extends BaseDirective{
   public menus: WritableSignal<Menu[]> = signal([])
   public isOpen: boolean = false;
 
-  private readonly auth = inject(AuthService);
+  private readonly userApi: BaseService<void> = new BaseService<void>(URLS.USER);
 
   constructor() {
     super();
@@ -71,8 +73,12 @@ export class Base extends BaseDirective{
   }
 
   public logOut(): void {
-    this.auth.clearSession();
-    this.navigateTo('/login');
+    this.userApi.postHttp('logout', {})
+      .pipe(finalize(() => {
+        this.storage.del('user');
+        this.navigateTo('/login');
+      }))
+      .subscribe({error: () => {}});
   }
 
   public goTo(menu: Menu): void {
