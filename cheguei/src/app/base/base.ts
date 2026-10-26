@@ -1,8 +1,11 @@
 import {Component, effect, signal, WritableSignal} from '@angular/core';
-import {RouterOutlet} from '@angular/router';
+import {NavigationEnd, RouterOutlet} from '@angular/router';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {filter} from 'rxjs';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {Menu} from '../../models/menu';
 import {BaseDirective} from '../../base.directive';
+import {moduleByKey, resolveModuleFromUrl} from '../../shared/modules';
 
 @Component({
   selector: 'app-base',
@@ -21,6 +24,18 @@ export class Base extends BaseDirective{
   constructor() {
     super();
     this.getMenus();
+    this.router.events
+      .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.syncModuleWithUrl());
+  }
+
+  /** O módulo ativo do menu é derivado da URL (acesso direto, F5 e links compartilhados). */
+  private syncModuleWithUrl(): void {
+    const module = resolveModuleFromUrl(this.router.url);
+    if (!module || module === this.actualModule()) return;
+    this.actualModule.set(module);
+    this.storage.set('actualModule', module);
+    this.getMenus();
   }
 
   public getModuleDisplayName(module: string): string {
@@ -36,13 +51,7 @@ export class Base extends BaseDirective{
   }
 
   private moduleToSlug(module: string): string {
-    const slugMap: { [key: string]: string } = {
-      'CONTROLE_ACESSO': 'controle-acesso',
-      'CADASTROS': 'cadastros',
-      'PONTO': 'ponto',
-      'RELATORIOS': 'relatorios'
-    };
-    return slugMap[module] || module.toLowerCase().replace(/\s+/g, '-');
+    return moduleByKey(module)?.slug || module.toLowerCase().replace(/\s+/g, '-');
   }
 
   public setModule(module: string){
