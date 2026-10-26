@@ -51,7 +51,7 @@ export class Groups extends BaseDirective<Group> implements OnInit {
         this.service.patchHttp(group.id, {id: group.id}, {is_active: !group.is_active}).subscribe({
           next: () => {
             this.toastService.showToast(`Grupo ${pastTense} com sucesso.`, 'success');
-            this.ngOnInit();
+            this.reload();
           },
           error: () => this.toastService.showToast(`Erro ao ${action.toLowerCase()} grupo.`, 'error')
         });

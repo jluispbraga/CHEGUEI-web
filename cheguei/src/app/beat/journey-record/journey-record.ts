@@ -52,7 +52,7 @@ export class JourneyRecord extends BaseDirective<JourneyRecordModel> implements 
         this.service.patchHttp(record.id, {id: record.id}, {is_active: !record.is_active}).subscribe({
           next: () => {
             this.toastService.showToast(`Registro ${pastTense} com sucesso.`, 'success');
-            this.ngOnInit();
+            this.reload();
           },
           error: () => this.toastService.showToast(`Erro ao ${action.toLowerCase()} registro.`, 'error')
         });

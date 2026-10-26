@@ -1,4 +1,4 @@
-import {Directive, Inject, inject, InjectionToken, OnInit, signal, WritableSignal} from '@angular/core';
+import {Directive, Inject, inject, InjectionToken, OnInit, signal, viewChild, WritableSignal} from '@angular/core';
 import {Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {ComponentType} from '@angular/cdk/overlay';
@@ -10,7 +10,7 @@ import {StorageService} from './services/storage.service';
 import {Location} from '@angular/common';
 import {User} from './models/usuario';
 import {FormGroup} from '@angular/forms';
-import {PageEvent} from '@angular/material/paginator';
+import {MatPaginator, PageEvent} from '@angular/material/paginator';
 import {MODULES_MENUS} from './shared/modules_menus';
 
 export enum TYPE_EVENT {
@@ -85,6 +85,9 @@ export abstract class BaseDirective<T = any> implements OnInit {
   /** Sinal para controlar se deve mostrar registros inativos (apenas para admins) */
   public showInactive = signal<boolean>(false);
 
+  /** Paginador da listagem, quando a tela possui um. */
+  protected readonly paginator = viewChild(MatPaginator);
+
   /** Alterna o filtro de exibição de inativos e recarrega os dados */
   public toggleShowInactive(): void {
     this.showInactive.set(!this.showInactive());
@@ -156,6 +159,16 @@ export abstract class BaseDirective<T = any> implements OnInit {
       ...(this.conf.params as object)
     }
     this.getHttp(params).subscribe((r: T) => this.data = r)
+  }
+
+  /** Recarrega a listagem na página e tamanho atuais do paginador (após ações como desativar/reativar). */
+  public reload(): void {
+    const paginator = this.paginator();
+    if (!paginator) {
+      this.ngOnInit();
+      return;
+    }
+    this.pageChanged({pageIndex: paginator.pageIndex, pageSize: paginator.pageSize, length: paginator.length});
   }
 
   public navigateTo(route: string): void {
