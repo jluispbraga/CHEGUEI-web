@@ -45,4 +45,17 @@ mat-dialog-actions {
   button {
     min-width: 120px !important;
   }
+
+  // Cancelar como botão de texto (o styles.scss global pinta todo <button> de azul).
+  button.cancel,
+  button.cancel:hover {
+    background-color: transparent !important;
+    color: var(--color-primary) !important;
+  }
+
+  // Vermelho escuro: contraste ≥ 4.5:1 com texto branco (WCAG AA).
+  button.danger {
+    background-color: #b91c1c !important;
+    color: #ffffff !important;
+  }
 }

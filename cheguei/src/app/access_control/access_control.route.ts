@@ -13,6 +13,4 @@ export const ROUTES: Routes = [
   {path: "user/:action", component: UsersItem},
   {path: "external-user", component: ExternalUsers},
   {path: "external-user/:action", component: ExternalUsersItem},
-  {path: "permission", component: Users},
-  {path: "permission/:action", component: UsersItem},
 ];

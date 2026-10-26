@@ -1,10 +1,11 @@
 <div class="content">
   <form [formGroup]="fbGroup">
     <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Nova jornada" editTitle="Editar jornada"></app-form-header>
       <app-autocomplete
         [field]="'name'"
         [reference]="'id'"
-        [placeholder]="'Funcionário'"
+        [placeholder]="'Funcionário *'"
         [formGroup]="fbGroup"
         [fControlName]="'employee'"
         [options]="employees"
@@ -19,17 +20,19 @@
           }
         </mat-select>
       </mat-form-field>
-      <mat-form-field appearance="fill">
-        <mat-label>Horário de início</mat-label>
-        <input matInput type="time" required formControlName="start_time">
-      </mat-form-field>
-      <mat-form-field appearance="fill">
-        <mat-label>Horário de término</mat-label>
-        <input matInput type="time" required formControlName="end_time">
-      </mat-form-field>
+      <div class="time-range">
+        <mat-form-field appearance="fill">
+          <mat-label>Horário de início</mat-label>
+          <input matInput type="time" required formControlName="start_time">
+        </mat-form-field>
+        <mat-form-field appearance="fill">
+          <mat-label>Horário de término</mat-label>
+          <input matInput type="time" required formControlName="end_time">
+        </mat-form-field>
+      </div>
       <div class="options">
-        <button mat-raised-button (click)="navigateTo('/beat/journey')">Cancelar</button>
-        <button mat-raised-button
+        <button mat-button type="button" class="btn-text" (click)="navigateTo('/beat/journey')">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit"
                 [disabled]="!fbGroup.valid"
                 (click)="onSubmit()">Salvar</button>
       </div>

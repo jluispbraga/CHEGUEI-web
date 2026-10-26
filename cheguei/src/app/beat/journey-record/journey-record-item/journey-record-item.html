@@ -1,6 +1,7 @@
 <div class="content">
   <form [formGroup]="fbGroup">
     <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Novo registro de ponto" editTitle="Editar registro de ponto"></app-form-header>
       <app-autocomplete
         [field]="'name'"
         [reference]="'id'"
@@ -32,8 +33,8 @@
         <input matInput type="time" formControlName="check_out">
       </mat-form-field>
       <div class="options">
-        <button mat-raised-button (click)="navigateTo('/beat/journey-record')">Cancelar</button>
-        <button mat-raised-button
+        <button mat-button type="button" class="btn-text" (click)="navigateTo('/beat/journey-record')">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit"
                 [disabled]="!fbGroup.valid"
                 (click)="onSubmit()">Salvar</button>
       </div>
