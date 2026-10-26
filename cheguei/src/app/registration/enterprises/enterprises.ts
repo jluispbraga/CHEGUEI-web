@@ -1,6 +1,7 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
+import {LoadError} from '../../../shared/components/load-error/load-error';
 import {URLS} from '../../../URLS';
 import {Enterprise} from '../../../models/enterprise';
 import {MatDialog} from '@angular/material/dialog';
@@ -16,6 +17,7 @@ const confComponent: OPTIONS = {
   selector: 'app-enterprises',
   imports: [
     ...MATERIAL_MODULES,
+    LoadError,
   ],
   templateUrl: './enterprises.html',
   styleUrl: './enterprises.scss'

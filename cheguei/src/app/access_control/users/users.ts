@@ -1,6 +1,7 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
+import {LoadError} from '../../../shared/components/load-error/load-error';
 import {URLS} from '../../../URLS';
 import {User} from '../../../models/usuario';
 import {MatDialog} from '@angular/material/dialog';
@@ -17,6 +18,7 @@ const confComponent: OPTIONS = {
   selector: 'app-users',
   imports: [
     ...MATERIAL_MODULES,
+    LoadError,
   ],
   templateUrl: './users.html',
   styleUrl: './users.scss'
