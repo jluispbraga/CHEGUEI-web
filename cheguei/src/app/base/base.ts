@@ -1,4 +1,4 @@
-import {Component, effect, signal, WritableSignal} from '@angular/core';
+import {Component, effect, inject, signal, WritableSignal} from '@angular/core';
 import {NavigationEnd, RouterOutlet} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {filter, finalize} from 'rxjs';
@@ -8,6 +8,7 @@ import {BaseDirective} from '../../base.directive';
 import {BaseService} from '../../shared/baseService';
 import {URLS} from '../../URLS';
 import {moduleByKey, resolveModuleFromUrl} from '../../shared/modules';
+import {AuthService} from '../../services/auth.service';
 
 @Component({
   selector: 'app-base',

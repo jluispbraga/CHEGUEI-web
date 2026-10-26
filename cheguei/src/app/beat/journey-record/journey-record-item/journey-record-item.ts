@@ -8,6 +8,7 @@ import {BaseService} from '../../../../shared/baseService';
 import {OptionPaginatedResult} from '../../../../shared/components/autocomplete/autocomplete';
 import {Journey} from '../../../../models/journey';
 import {SHARED_COMPONENTS} from '../../../../shared/imports/components';
+import {apiErrorMessage} from '../../../../shared/http/api-error';
 
 const confComponent: OPTIONS = {
   endpoint: URLS.JOURNEY_RECORD,
@@ -86,19 +87,15 @@ export class JourneyRecordItem extends BaseDirective<JourneyRecord> implements O
           this.toastService.showToast('Registro atualizado com sucesso.', 'success');
           this.navigateTo('/beat/journey-record');
         },
-        error: () => this.toastService.showToast('Erro ao atualizar registro.', 'error')
+        error: (err) => this.toastService.showToast(apiErrorMessage(err, 'Erro ao atualizar registro.'), 'error')
       });
     } else {
       this.postHttp(params, body).subscribe({
-        next: (res) => {
-          if (res) {
-            this.toastService.showToast('Registro salvo com sucesso.', 'success');
-            this.navigateTo('/beat/journey-record');
-          } else {
-            this.toastService.showToast('Erro ao salvar registro.', 'error');
-          }
+        next: () => {
+          this.toastService.showToast('Registro salvo com sucesso.', 'success');
+          this.navigateTo('/beat/journey-record');
         },
-        error: () => this.toastService.showToast('Erro ao salvar registro.', 'error')
+        error: (err) => this.toastService.showToast(apiErrorMessage(err, 'Erro ao salvar registro.'), 'error')
       });
     }
   }
