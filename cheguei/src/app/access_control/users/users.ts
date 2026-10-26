@@ -60,7 +60,7 @@ export class Users extends BaseDirective<User> implements OnInit {
         this.service.patchHttp(user.id, {id: user.id}, {is_active: !user.is_active}).subscribe({
           next: () => {
             this.toastService.showToast(`Usuário ${pastTense} com sucesso.`, 'success');
-            this.ngOnInit();
+            this.reload();
           },
           error: () => this.toastService.showToast(`Erro ao ${action.toLowerCase()} usuário.`, 'error')
         });

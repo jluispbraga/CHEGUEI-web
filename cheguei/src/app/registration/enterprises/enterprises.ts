@@ -53,7 +53,7 @@ export class Enterprises extends BaseDirective<Enterprise> implements OnInit {
         this.service.patchHttp(enterprise.id, {id: enterprise.id}, {is_active: !enterprise.is_active}).subscribe({
           next: () => {
             this.toastService.showToast(`Empresa ${pastTense} com sucesso.`, 'success');
-            this.ngOnInit();
+            this.reload();
           },
           error: () => this.toastService.showToast(`Erro ao ${action.toLowerCase()} empresa.`, 'error')
         });
