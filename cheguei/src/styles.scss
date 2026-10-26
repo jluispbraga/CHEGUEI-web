@@ -210,6 +210,13 @@ button:not(.mdc-switch) {
   overflow: hidden !important;
 }
 
+// Ação secundária (ex.: Cancelar) como botão de texto, abaixo do Salvar na hierarquia visual.
+button.btn-text:not(.mdc-switch),
+button.btn-text:not(.mdc-switch):hover {
+  background-color: transparent !important;
+  color: var(--color-primary) !important;
+}
+
 button:not(.mdc-switch)::before {
   content: '';
   position: absolute;
