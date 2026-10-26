@@ -1,17 +1,19 @@
-import {Directive, Inject, inject, InjectionToken, OnInit, signal, WritableSignal} from '@angular/core';
+import {Directive, Inject, inject, InjectionToken, OnInit, signal, viewChild, WritableSignal} from '@angular/core';
 import {Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {ComponentType} from '@angular/cdk/overlay';
 import {BASE_URL} from './enviroment';
 import {HttpClient, HttpErrorResponse, HttpUserEvent} from '@angular/common/http';
-import {catchError, from, Observable, of, tap, throwError} from 'rxjs';
+import {catchError, Observable, of, tap, throwError} from 'rxjs';
 import {ToastService} from './services/toast.service';
 import {StorageService} from './services/storage.service';
 import {Location} from '@angular/common';
 import {User} from './models/usuario';
 import {FormGroup} from '@angular/forms';
-import {PageEvent} from '@angular/material/paginator';
+import {MatPaginator, PageEvent} from '@angular/material/paginator';
 import {MODULES_MENUS} from './shared/modules_menus';
+import {DEFAULT_MODULE_KEY, moduleByKey, MODULES, resolveModuleFromUrl} from './shared/modules';
+import {apiErrorMessage} from './shared/http/api-error';
 
 export enum TYPE_EVENT {
   POST = '1',
@@ -63,7 +65,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public data: any;
 
-  public router: Router = new Router();
+  public router: Router = inject(Router);
 
   public activateRoute: string = this.router.url;
 
@@ -79,11 +81,19 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public fbGroup: FormGroup = new FormGroup({})
 
-  public actualModule: WritableSignal<string> = signal(this.storage.get('actualModule') || 'CONTROLE_ACESSO')
+  public actualModule: WritableSignal<string> = signal(
+    resolveModuleFromUrl(this.router.url) || this.storage.get('actualModule') || DEFAULT_MODULE_KEY
+  )
   public actualMenu: WritableSignal<string> = signal(this.storage.get('actualMenu'))
+
+  /** Mensagem do último erro de carregamento da listagem (null quando carregou com sucesso). */
+  public loadError = signal<string | null>(null);
 
   /** Sinal para controlar se deve mostrar registros inativos (apenas para admins) */
   public showInactive = signal<boolean>(false);
+
+  /** Paginador da listagem, quando a tela possui um. */
+  protected readonly paginator = viewChild(MatPaginator);
 
   /** Alterna o filtro de exibição de inativos e recarrega os dados */
   public toggleShowInactive(): void {
@@ -96,29 +106,23 @@ export abstract class BaseDirective<T = any> implements OnInit {
     return this.user?.is_superuser || this.user?.is_staff || false;
   }
 
-  public moduleDisplayNames: { [key: string]: string } = {
-    'CONTROLE_ACESSO': 'Controle de Acesso',
-    'CADASTROS': 'Cadastros',
-    'PONTO': 'Ponto',
-    'RELATORIOS': 'Relatórios'
-  };
+  public moduleDisplayNames: { [key: string]: string } =
+    Object.fromEntries(MODULES.map(m => [m.key, m.displayName]));
 
-  public moduleDescriptions: { [key: string]: string } = {
-    'CONTROLE_ACESSO': 'Gerencie usuários, grupos e permissões do sistema',
-    'CADASTROS': 'Cadastre empresas e funcionários',
-    'PONTO': 'Configure jornadas de trabalho e registre pontos',
-    'RELATORIOS': 'Visualize e exporte relatórios de ponto e faltas'
-  };
+  public moduleDescriptions: { [key: string]: string } =
+    Object.fromEntries(MODULES.map(m => [m.key, m.description]));
 
-  public moduleSlugMap: { [key: string]: string } = {
-    'controle-acesso': 'CONTROLE_ACESSO',
-    'cadastros': 'CADASTROS',
-    'ponto': 'PONTO',
-    'relatorios': 'RELATORIOS'
-  };
+  /** slug da URL → chave do módulo */
+  public moduleSlugMap: { [key: string]: string } =
+    Object.fromEntries(MODULES.map(m => [m.slug, m.key]));
 
   public get dataSource(): T[] {
     return this.data?.['results'] as T[];
+  }
+
+  /** true na tela de criação (rota .../new); false na edição. */
+  public get isNew(): boolean {
+    return this.typeEvent === TYPE_EVENT.POST;
   }
 
   public get v(): T {
@@ -162,7 +166,17 @@ export abstract class BaseDirective<T = any> implements OnInit {
       'limit': pageSize,
       ...this.buildListFilters()
     }
-    this.getHttp(params).subscribe((r: T) => this.data = r)
+    this.loadData(params)
+  }
+
+  /** Recarrega a listagem na página e tamanho atuais do paginador (após ações como desativar/reativar). */
+  public reload(): void {
+    const paginator = this.paginator();
+    if (!paginator) {
+      this.ngOnInit();
+      return;
+    }
+    this.pageChanged({pageIndex: paginator.pageIndex, pageSize: paginator.pageSize, length: paginator.length});
   }
 
   public navigateTo(route: string): void {
@@ -174,14 +188,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
       this.location.back();
     } else {
       // Se não houver histórico, redirecionar para home
-      const actualModule = this.storage.get('actualModule') || 'CONTROLE_ACESSO';
-      const slugMap: { [key: string]: string } = {
-        'CONTROLE_ACESSO': 'controle-acesso',
-        'CADASTROS': 'cadastros',
-        'PONTO': 'ponto',
-        'RELATORIOS': 'relatorios'
-      };
-      const slug = slugMap[actualModule] || actualModule.toLowerCase().replace(/\s+/g, '-');
+      const slug = (moduleByKey(this.actualModule()) ?? moduleByKey(DEFAULT_MODULE_KEY)).slug;
       this.navigateTo(`/module/${slug}`);
     }
   }
@@ -193,15 +200,34 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public ngOnInit(): void {
     const params = this.buildListFilters();
-    if (this.conf.getOnInit) this.getHttp(params).subscribe(r => this.data = r);
+    if (this.conf.getOnInit) this.loadData(params);
     if (this.typeEvent == TYPE_EVENT.PATCH && this.conf.hasEditPage) this.updateFG()
   }
 
   public updateFG(): void {
     const id: string = this.activateRoute.split('/').pop()
-    this.getHttp({id}).subscribe(r => {
-      this.data = r
-      this.fbGroup.patchValue(r)
+    this.getHttp({id}).subscribe({
+      next: r => {
+        this.data = r
+        this.fbGroup.patchValue(r)
+      },
+      error: err => this.toastService.showToast(apiErrorMessage(err, 'Não foi possível carregar o registro.'), 'error')
+    });
+  }
+
+  /** Carrega a listagem distinguindo falha de carregamento (loadError) de lista vazia. */
+  protected loadData(params: {}): void {
+    this.getHttp(params).subscribe({
+      next: r => {
+        this.data = r;
+        this.loadError.set(null);
+      },
+      error: err => {
+        this.data = undefined;
+        const message = apiErrorMessage(err, 'Não foi possível carregar os dados.');
+        this.loadError.set(message);
+        this.toastService.showToast(message, 'error');
+      }
     });
   }
 
@@ -241,7 +267,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
   }
 
 
-  public getHttp(params: {} = this.conf.params, responseType: {} = {responseType: 'json'}) {
+  public getHttp(params: {} = this.conf.params, responseType: {} = {responseType: 'json'}): Observable<any> {
     let getUrl: string = `${this.fullUrl}/`;
     if (params) {
       const serialized: string = this.serializerParams(params);
@@ -252,8 +278,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     }
     return this.http.get<T>(getUrl, responseType)
       .pipe(
-        tap(response => response as HttpUserEvent<T[]>),
-        catchError(ex => from([]))
+        tap(response => response as HttpUserEvent<T[]>)
       );
   }
 
@@ -328,12 +353,12 @@ export abstract class BaseDirective<T = any> implements OnInit {
     if (this.typeEvent == TYPE_EVENT.PATCH) {
       this.patchHttp(id, params, body).subscribe({
         next: (): void => this.toastService.showToast('Atualizado com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(apiErrorMessage(r, 'Erro ao atualizar'), 'error')
       })
     } else {
       this.postHttp(params, body).subscribe({
         next: (): void => this.toastService.showToast('Salvo com sucesso', 'success'),
-        error: (r): void => this.toastService.showToast(r, 'error')
+        error: (r): void => this.toastService.showToast(apiErrorMessage(r, 'Erro ao salvar'), 'error')
       })
     }
   }

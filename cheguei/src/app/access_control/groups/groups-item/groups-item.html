@@ -1,14 +1,15 @@
 <div class="content">
   <form [formGroup]="fbGroup">
     <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Novo grupo" editTitle="Editar grupo"></app-form-header>
       <mat-form-field appearance="fill">
         <mat-label>Nome</mat-label>
         <input matInput placeholder="Nome" required formControlName="name">
       </mat-form-field>
 
       <div class="options">
-        <button mat-raised-button (click)="navigateTo('/access_control/group/')">Cancelar</button>
-        <button mat-raised-button
+        <button mat-button type="button" class="btn-text" (click)="navigateTo('/access_control/group/')">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit"
                 [disabled]="!fbGroup.valid"
                 (click)="onSubmit()">Salvar</button>
       </div>

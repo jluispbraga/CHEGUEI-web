@@ -31,6 +31,11 @@ export class ConfirmDialog {
     if (!this.data.color) this.data.color = 'primary';
   }
 
+  /** Ações destrutivas (warn/error) destacam o botão de confirmação em vermelho. */
+  public get isDestructive(): boolean {
+    return this.data.color === 'warn' || this.data.color === 'error';
+  }
+
   public onConfirm(): void {
     this.dialogRef.close(true);
   }

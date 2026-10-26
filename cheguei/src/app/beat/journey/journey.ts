@@ -1,5 +1,6 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
+import {LoadError} from '../../../shared/components/load-error/load-error';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {URLS} from '../../../URLS';
 import {MatDialog} from '@angular/material/dialog';
@@ -16,6 +17,7 @@ const confComponent: OPTIONS = {
   selector: 'app-journey',
   imports: [
     ...MATERIAL_MODULES,
+    LoadError,
   ],
   templateUrl: './journey.html',
   styleUrl: './journey.scss'
@@ -50,7 +52,7 @@ export class Journey extends BaseDirective implements OnInit {
         this.service.patchHttp(journey.id, {id: journey.id}, {is_active: !journey.is_active}).subscribe({
           next: () => {
             this.toastService.showToast(`Jornada ${action.toLowerCase()}ada com sucesso.`, 'success');
-            this.ngOnInit();
+            this.reload();
           },
           error: () => this.toastService.showToast(`Erro ao ${action.toLowerCase()} jornada.`, 'error')
         });
