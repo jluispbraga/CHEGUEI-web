@@ -50,6 +50,7 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
   public employeeApi: BaseService<Employee>;
   public employees: OptionPaginatedResult;
   public selectedEmployeeName: string = '';
+  private appliedFilters: object = {};
   public filtered = false;
   public displayedColumns: string[] = [
     'employee', 'date', 'check_in', 'lunch_start', 'lunch_end', 'check_out',
@@ -100,7 +101,12 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     this.selectedEmployeeName = sel?.user?.name || '';
     this.filtered = true;
 
+    this.appliedFilters = params;
     this.loadData(params);
+  }
+
+  protected override buildListFilters(): object {
+    return this.appliedFilters;
   }
 
   // ── Totais ─────────────────────────────────────────────────────────────────
