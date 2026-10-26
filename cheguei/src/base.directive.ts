@@ -148,12 +148,19 @@ export abstract class BaseDirective<T = any> implements OnInit {
     }
   }
 
-  public pageChanged(event: PageEvent) {
-    const params = {
-      'offset': event.pageIndex,
-      'limit': event.pageSize,
+  /** Filtros enviados em toda carga da listagem (inicial e paginação). */
+  protected buildListFilters(): object {
+    return {
       'is_active': !this.showInactive(),
       ...(this.conf.params as object)
+    };
+  }
+
+  public pageChanged({pageIndex, pageSize}: PageEvent) {
+    const params = {
+      'offset': pageIndex * pageSize,
+      'limit': pageSize,
+      ...this.buildListFilters()
     }
     this.getHttp(params).subscribe((r: T) => this.data = r)
   }
@@ -185,10 +192,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
   }
 
   public ngOnInit(): void {
-    const params = {
-      'is_active': !this.showInactive(),
-      ...(this.conf.params as object)
-    };
+    const params = this.buildListFilters();
     if (this.conf.getOnInit) this.getHttp(params).subscribe(r => this.data = r);
     if (this.typeEvent == TYPE_EVENT.PATCH && this.conf.hasEditPage) this.updateFG()
   }

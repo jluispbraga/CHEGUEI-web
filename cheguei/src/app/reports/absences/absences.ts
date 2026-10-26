@@ -45,6 +45,7 @@ export class Absences extends BaseDirective<Absence> implements OnInit {
   public employeeApi: BaseService<Employee>;
   public employees: OptionPaginatedResult;
   public displayedColumns: string[] = ['date', 'employee', 'worked'];
+  private appliedFilters: object = confComponent.params as object;
 
   constructor(private fb: FormBuilder) {
     super(confComponent);
@@ -59,6 +60,10 @@ export class Absences extends BaseDirective<Absence> implements OnInit {
   public override ngOnInit(): void {
     super.ngOnInit();
     this.getEmployees();
+  }
+
+  protected override buildListFilters(): object {
+    return this.appliedFilters;
   }
 
   private getEmployees(): void {
@@ -84,6 +89,7 @@ export class Absences extends BaseDirective<Absence> implements OnInit {
       params.employee_id = formValue.employee;
     }
 
+    this.appliedFilters = params;
     this.getHttp(params).subscribe(r => {
       this.data = r;
     });
