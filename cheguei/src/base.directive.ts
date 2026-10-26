@@ -4,7 +4,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {ComponentType} from '@angular/cdk/overlay';
 import {BASE_URL} from './enviroment';
 import {HttpClient, HttpErrorResponse, HttpUserEvent} from '@angular/common/http';
-import {catchError, Observable, of, tap, throwError} from 'rxjs';
+import {catchError, Observable, tap, throwError} from 'rxjs';
 import {ToastService} from './services/toast.service';
 import {StorageService} from './services/storage.service';
 import {Location} from '@angular/common';
@@ -287,12 +287,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
         postUrl += '/';
       }
     }
-    return this.http.post<T>(postUrl, body, responseType)
-      .pipe(
-        catchError(err => {
-          return of(null as T);
-        })
-      );
+    return this.http.post<T>(postUrl, body, responseType);
   }
 
   public patchHttp(id: string | number, params: any = this.conf.params, body: {}, responseType: {} = {responseType: 'json'}) {

@@ -1,12 +1,14 @@
-import {Component, effect, inject, signal, WritableSignal} from '@angular/core';
+import {Component, inject, signal, WritableSignal} from '@angular/core';
 import {BreakpointObserver} from '@angular/cdk/layout';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
-import {filter, map} from 'rxjs';
+import {filter, finalize, map} from 'rxjs';
 import {NavigationEnd, RouterOutlet} from '@angular/router';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {Menu} from '../../models/menu';
 import {BaseDirective} from '../../base.directive';
 import {moduleByKey, resolveModuleFromUrl} from '../../shared/modules';
+import {BaseService} from '../../shared/baseService';
+import {User} from '../../models/usuario';
 
 @Component({
   selector: 'app-base',
@@ -21,6 +23,7 @@ export class Base extends BaseDirective{
 
   public menus: WritableSignal<Menu[]> = signal([])
   public isOpen: boolean = false;
+  public userApi: BaseService<User>;
 
   /** Telas pequenas (≤ 768px) usam toolbar compacta + gaveta lateral. */
   public readonly isHandset = toSignal(
@@ -87,8 +90,12 @@ export class Base extends BaseDirective{
   }
 
   public logOut(): void {
-    this.storage.del('user');
-    this.navigateTo('/login');
+    this.userApi.postHttp('logout', {})
+      .pipe(finalize(() => {
+        this.storage.del('user');
+        this.navigateTo('/login');
+      }))
+      .subscribe({error: () => {}});
   }
 
   public goTo(menu: Menu): void {
