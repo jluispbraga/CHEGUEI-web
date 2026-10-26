@@ -1,4 +1,7 @@
-import {Component, effect, signal, WritableSignal} from '@angular/core';
+import {Component, effect, inject, signal, WritableSignal} from '@angular/core';
+import {BreakpointObserver} from '@angular/cdk/layout';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {map} from 'rxjs';
 import {RouterOutlet} from '@angular/router';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {Menu} from '../../models/menu';
@@ -17,6 +20,13 @@ export class Base extends BaseDirective{
 
   public menus: WritableSignal<Menu[]> = signal([])
   public isOpen: boolean = false;
+
+  /** Telas pequenas (≤ 768px) usam toolbar compacta + gaveta lateral. */
+  public readonly isHandset = toSignal(
+    inject(BreakpointObserver).observe('(max-width: 768px)').pipe(map(state => state.matches)),
+    {initialValue: false}
+  );
+  public isNavOpen: boolean = false;
 
   constructor() {
     super();
@@ -46,11 +56,22 @@ export class Base extends BaseDirective{
   }
 
   public setModule(module: string){
+    this.applyModule(module);
+    const slug = this.moduleToSlug(module);
+    this.navigateTo(`/module/${slug}`);
+  }
+
+  private applyModule(module: string): void {
     this.actualModule.set(module);
     this.storage.set('actualModule', module);
     this.getMenus();
-    const slug = this.moduleToSlug(module);
-    this.navigateTo(`/module/${slug}`);
+  }
+
+  /** Navegação pela gaveta mobile: ativa o módulo do menu escolhido e fecha a gaveta. */
+  public goToFromNav(module: string, menu: Menu): void {
+    this.isNavOpen = false;
+    this.applyModule(module);
+    this.goTo(menu);
   }
 
   public setMenu(menu: string){
