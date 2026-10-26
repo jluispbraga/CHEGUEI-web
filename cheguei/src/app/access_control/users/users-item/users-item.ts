@@ -1,5 +1,6 @@
 import {Component} from '@angular/core';
 import {MATERIAL_MODULES} from '../../../../shared/imports/modules';
+import {FormHeader} from '../../../../shared/components/form-header/form-header';
 import {BaseDirective, OPTIONS, TYPE_EVENT} from '../../../../base.directive';
 import {User} from '../../../../models/usuario';
 import {URLS} from '../../../../URLS';
@@ -15,6 +16,7 @@ const confComponent: OPTIONS = {
   selector: 'app-users-item',
   imports: [
     ...MATERIAL_MODULES,
+    FormHeader,
   ],
   templateUrl: './users-item.html',
   styleUrl: './users-item.scss'

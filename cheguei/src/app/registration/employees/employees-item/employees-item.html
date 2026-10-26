@@ -1,6 +1,7 @@
 <div class="content">
   <form [formGroup]="fbGroup">
     <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Novo funcionário" editTitle="Editar funcionário"></app-form-header>
 
       <!-- Campos do formulário -->
       <app-autocomplete
@@ -86,11 +87,11 @@
               </div>
             </div>
             <div class="face-preview-actions">
-              <button mat-stroked-button class="recapture-btn" (click)="openFaceCapture()">
+              <button mat-stroked-button type="button" class="recapture-btn" (click)="openFaceCapture()">
                 <mat-icon>replay</mat-icon>
                 Tirar Novamente
               </button>
-              <button mat-stroked-button class="clear-btn" (click)="clearFace()">
+              <button mat-stroked-button type="button" class="clear-btn" (click)="clearFace()">
                 <mat-icon>delete_outline</mat-icon>
                 Remover
               </button>
@@ -109,14 +110,12 @@
 
       <!-- Ações do formulário -->
       <div class="options">
-        <button mat-raised-button (click)="navigateTo('/registration/employees')">
+        <button mat-button type="button" class="btn-text" (click)="navigateTo('/registration/employees')">
           Cancelar
         </button>
-        <button
-          mat-raised-button
-          [disabled]="!fbGroup.valid"
-          (click)="onSubmit()"
-        >
+        <button mat-flat-button color="primary" type="submit"
+                [disabled]="!fbGroup.valid"
+                (click)="onSubmit()">
           Salvar
         </button>
       </div>

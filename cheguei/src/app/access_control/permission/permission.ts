@@ -1,5 +1,6 @@
 import {Component, Input} from '@angular/core';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
+import {LoadError} from '../../../shared/components/load-error/load-error';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {URLS} from '../../../URLS';
 import {Group} from '../../../models/group';
@@ -16,6 +17,7 @@ const confComponent: OPTIONS = {
   selector: 'app-permission',
   imports: [
     ...MATERIAL_MODULES,
+    LoadError,
   ],
   templateUrl: './permission.html',
   styleUrl: './permission.scss'
