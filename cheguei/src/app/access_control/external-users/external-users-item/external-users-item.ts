@@ -65,12 +65,12 @@ export class ExternalUsersItem extends BaseDirective<User> implements OnInit {
           if (enterprise && createdUser?.id) {
             this.employeeApi.postHttp({}, { user: createdUser.id, enterprise }).subscribe({
               next: () => this.toastService.showToast('Empresa associada com sucesso', 'success'),
-              error: () => this.toastService.showToast('Erro ao associar empresa', 'error'),
+              error: (err) => this.toastService.showToast(apiErrorMessage(err, 'Erro ao associar empresa'), 'error'),
             });
           }
           this.navigateTo('/access_control/external-user');
         },
-        error: () => this.toastService.showToast('Erro ao criar usuário', 'error'),
+        error: (err) => this.toastService.showToast(apiErrorMessage(err, 'Erro ao criar usuário'), 'error'),
       });
     } else {
       const id = this.activateRoute.split('/').pop();
@@ -85,7 +85,7 @@ export class ExternalUsersItem extends BaseDirective<User> implements OnInit {
           }
           this.navigateTo('/access_control/external-user');
         },
-        error: () => this.toastService.showToast('Erro ao atualizar usuário', 'error'),
+        error: (err) => this.toastService.showToast(apiErrorMessage(err, 'Erro ao atualizar usuário'), 'error'),
       });
     }
   }

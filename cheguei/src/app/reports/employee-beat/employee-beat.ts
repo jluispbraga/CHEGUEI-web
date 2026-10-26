@@ -10,6 +10,7 @@ import {Employee} from '../../../models/employee';
 import {DatePipe} from '@angular/common';
 import {TimeFormatPipe} from '../../../shared/pipes/time-format.pipe';
 import * as XLSX from 'xlsx';
+import {periodControls, periodRangeValidator} from '../../../shared/components/report-period-filter/report-period';
 
 interface EmployeeBeatRecord {
   id?: string;
@@ -49,6 +50,7 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
   public employeeApi: BaseService<Employee>;
   public employees: OptionPaginatedResult;
   public selectedEmployeeName: string = '';
+  private appliedFilters: object = {};
   public filtered = false;
   public displayedColumns: string[] = [
     'employee', 'date', 'check_in', 'lunch_start', 'lunch_end', 'check_out',
@@ -60,9 +62,8 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     this.employeeApi = new BaseService<Employee>(URLS.EMPLOYEE, {'expand': 'user'});
     this.filterForm = this.fb.group({
       employee:   [null, [Validators.required]],
-      start_date: [null],
-      end_date:   [null],
-    });
+      ...periodControls(),
+    }, {validators: periodRangeValidator});
   }
 
   public override ngOnInit(): void {
@@ -82,6 +83,10 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
       this.toastService.showToast('Selecione um funcionário', 'error');
       return;
     }
+    if (this.filterForm.invalid) {
+      this.toastService.showToast('Informe um período válido', 'error');
+      return;
+    }
 
     const formValue = this.filterForm.getRawValue();
     const params: any = {
@@ -96,7 +101,12 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     this.selectedEmployeeName = sel?.user?.name || '';
     this.filtered = true;
 
-    this.getHttp(params).subscribe(r => { this.data = r; });
+    this.appliedFilters = params;
+    this.loadData(params);
+  }
+
+  protected override buildListFilters(): object {
+    return this.appliedFilters;
   }
 
   // ── Totais ─────────────────────────────────────────────────────────────────

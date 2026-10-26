@@ -4,12 +4,13 @@
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <mat-form-field>
         <mat-label>Usuário</mat-label>
-        <input matInput formControlName="username" type="text" placeholder="Digite seu usuário" autocomplete="username">
+        <input matInput formControlName="username" type="text" placeholder="Digite seu usuário" autocomplete="username"
+          (input)="loginError = null">
       </mat-form-field>
       <mat-form-field>
         <mat-label>Senha</mat-label>
         <input matInput formControlName="password" type="password" placeholder="Digite sua senha"
-          autocomplete="current-password">
+          autocomplete="current-password" (input)="loginError = null">
       </mat-form-field>
 
       @if (loginError) {
@@ -18,14 +19,14 @@
         <span>{{ loginError }}</span>
       </div>
       }
+
+      <button matButton="filled" type="submit" [disabled]="loginForm.invalid || isLoading">
+        @if (isLoading) {
+        <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+        } @else {
+        Entrar
+        }
+      </button>
     </form>
-    <button matButton="filled" [disabled]="loginForm.invalid || isLoading" (keydown.enter)="onSubmit()"
-      (click)="onSubmit()">
-      @if (isLoading) {
-      <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
-      } @else {
-      Entrar
-      }
-    </button>
   </mat-card>
 </div>

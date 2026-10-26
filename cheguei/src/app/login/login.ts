@@ -1,9 +1,10 @@
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {MATERIAL_MODULES} from '../../shared/imports/modules';
 import {BaseDirective, OPTIONS} from '../../base.directive';
 import {User} from '../../models/usuario';
 import {URLS} from '../../URLS';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {AuthService, LoginResponse} from '../../services/auth.service';
 
 const confComponent: OPTIONS = {
   endpoint: URLS.USER,
@@ -21,6 +22,8 @@ export class Login extends BaseDirective<User>{
   public loginForm: FormGroup;
   public isLoading: boolean = false;
   public loginError: string | null = null;
+
+  private readonly auth = inject(AuthService);
 
   constructor(private fb: FormBuilder) {
     super(confComponent);
@@ -40,7 +43,7 @@ export class Login extends BaseDirective<User>{
         next: (response: User): void => {
           this.isLoading = false;
           if (response) {
-            this.storage.set('user', JSON.stringify(response));
+            this.auth.startSession(response as LoginResponse);
             this.navigateTo('/home');
           } else {
             this.loginError = 'Usuário ou senha inválidos. Tente novamente.';

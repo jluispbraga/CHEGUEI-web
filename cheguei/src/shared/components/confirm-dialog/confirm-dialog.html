@@ -9,9 +9,11 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button (click)="onCancel()">{{ data.cancelText }}</button>
+    <button mat-button type="button" class="cancel" cdkFocusInitial (click)="onCancel()">{{ data.cancelText }}</button>
     <button mat-raised-button
+            type="button"
             [color]="data.color === 'error' ? 'warn' : data.color"
+            [class.danger]="isDestructive"
             (click)="onConfirm()">
       {{ data.confirmText }}
     </button>

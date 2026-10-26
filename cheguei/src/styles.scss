@@ -210,6 +210,13 @@ button:not(.mdc-switch) {
   overflow: hidden !important;
 }
 
+// Ação secundária (ex.: Cancelar) como botão de texto, abaixo do Salvar na hierarquia visual.
+button.btn-text:not(.mdc-switch),
+button.btn-text:not(.mdc-switch):hover {
+  background-color: transparent !important;
+  color: var(--color-primary) !important;
+}
+
 button:not(.mdc-switch)::before {
   content: '';
   position: absolute;
@@ -404,7 +411,9 @@ mat-card.module-card {
   border: 1px solid var(--color-border) !important;
   border-radius: var(--border-radius-md) !important;
   box-shadow: var(--shadow-md) !important;
-  overflow: hidden !important;
+  // Rolagem horizontal em telas estreitas (antes as colunas eram cortadas).
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
 }
 
 .content {
@@ -532,14 +541,16 @@ mat-card.module-card {
     color: var(--color-success);
   }
 
+  // Slate-600 sobre slate-200: contraste ≥ 4.5:1 (WCAG AA) para texto pequeno.
   &.inactive {
-    background-color: var(--color-muted-light);
-    color: var(--color-muted);
+    background-color: var(--color-border);
+    color: #475569;
   }
 }
 
+// A inatividade é sinalizada pelo badge e por um fundo levemente acinzentado;
+// o texto e os botões da linha mantêm o contraste normal.
 .row-inactive {
-  opacity: 0.6;
   background-color: var(--color-background-light) !important;
 }
 
@@ -712,4 +723,38 @@ table {
       justify-content: center;
     }
   }
+}
+
+// Layout mobile (≤ 768px): menos respiro lateral e cabeçalho de listagem quebrando linha
+@media (max-width: 768px) {
+  .content {
+    padding: var(--spacing-md) !important;
+
+    mat-card {
+      padding: var(--spacing-md) !important;
+    }
+  }
+
+  .left-actions {
+    flex-wrap: wrap;
+  }
+
+  // Colunas rolam na horizontal em vez de espremer o texto
+  .table-container table {
+    min-width: 600px;
+  }
+
+  // Ações só com ícone (o texto continua no DOM como nome acessível)
+  .mat-column-actions .edit-btn button {
+    font-size: 0 !important;
+    padding: var(--spacing-sm) !important;
+    min-width: 0 !important;
+    gap: 0 !important;
+  }
+}
+
+// Coluna de ações fixa (stickyEnd) com fundo sólido para não sobrepor as demais
+td.mat-column-actions.mat-mdc-table-sticky,
+th.mat-column-actions.mat-mdc-table-sticky {
+  background-color: var(--color-background) !important;
 }
