@@ -11,6 +11,7 @@ import {DatePipe} from '@angular/common';
 import {TimeFormatPipe} from '../../../shared/pipes/time-format.pipe';
 import * as XLSX from 'xlsx';
 import {periodControls, periodRangeValidator} from '../../../shared/components/report-period-filter/report-period';
+import {toApiDate} from '../../../shared/i18n/pt-br-date-adapter';
 
 interface EmployeeBeatRecord {
   id?: string;
@@ -94,8 +95,8 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
       expand: 'employee.user,employee.enterprise',
     };
 
-    if (formValue.start_date) params.start_date = formValue.start_date;
-    if (formValue.end_date)   params.end_date   = formValue.end_date;
+    if (formValue.start_date) params.start_date = toApiDate(formValue.start_date);
+    if (formValue.end_date)   params.end_date   = toApiDate(formValue.end_date);
 
     const sel: any = this.employees?.results?.find((e: any) => e.id === formValue.employee);
     this.selectedEmployeeName = sel?.user?.name || '';
@@ -166,7 +167,7 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     const header = [
       ['Espelho de Ponto'],
       ['Funcionário', this.selectedEmployeeName],
-      ['Período', `${fv.start_date || 'Início'} a ${fv.end_date || 'Hoje'}`],
+      ['Período', `${toApiDate(fv.start_date) || 'Início'} a ${toApiDate(fv.end_date) || 'Hoje'}`],
       ['Data de Emissão', new Date().toLocaleDateString('pt-BR')],
       [],
       ['Data', 'Entrada', 'Saída', 'Almoço (CLT)', 'Trabalhado', 'Falta'],
@@ -210,7 +211,7 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
       <h1>Espelho de Ponto</h1>
       <div class="info">
         <p><strong>Funcionário:</strong> ${this.selectedEmployeeName}</p>
-        <p><strong>Período:</strong> ${fv.start_date || 'Início'} a ${fv.end_date || 'Hoje'}</p>
+        <p><strong>Período:</strong> ${toApiDate(fv.start_date) || 'Início'} a ${toApiDate(fv.end_date) || 'Hoje'}</p>
         <p><strong>Emissão:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>
       </div>
       <table>

@@ -17,8 +17,10 @@ export function defaultPeriod(now: Date = new Date()): { start_date: string, end
 
 /** Exige data inicial menor ou igual à final (valida o FormGroup que contém start_date/end_date). */
 export const periodRangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
-  const start = group.get('start_date')?.value;
-  const end = group.get('end_date')?.value;
+  // O datepicker grava Date; o valor padrão do período é string YYYY-MM-DD.
+  const asIso = (v: Date | string | null) => v instanceof Date ? toLocalIsoDate(v) : v;
+  const start = asIso(group.get('start_date')?.value);
+  const end = asIso(group.get('end_date')?.value);
   return start && end && start > end ? {periodRange: true} : null;
 };
 
