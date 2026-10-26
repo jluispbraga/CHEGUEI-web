@@ -64,6 +64,7 @@
 
   <mat-card class="table-container">
     <h3>Faltas</h3>
+    <app-load-error [message]="loadError()"></app-load-error>
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
       <ng-container matColumnDef="date">
         <th mat-header-cell *matHeaderCellDef> Data</th>

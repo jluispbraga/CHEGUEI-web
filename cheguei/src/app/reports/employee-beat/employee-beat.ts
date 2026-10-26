@@ -100,7 +100,7 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     this.selectedEmployeeName = sel?.user?.name || '';
     this.filtered = true;
 
-    this.getHttp(params).subscribe(r => { this.data = r; });
+    this.loadData(params);
   }
 
   // ── Totais ─────────────────────────────────────────────────────────────────

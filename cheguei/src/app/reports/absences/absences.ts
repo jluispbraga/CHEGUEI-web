@@ -82,9 +82,7 @@ export class Absences extends BaseDirective<Absence> implements OnInit {
       params.employee_id = formValue.employee;
     }
 
-    this.getHttp(params).subscribe(r => {
-      this.data = r;
-    });
+    this.loadData(params);
   }
 
   public get absencesOnly(): Absence[] {
