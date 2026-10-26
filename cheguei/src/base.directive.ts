@@ -1,4 +1,4 @@
-import {Directive, Inject, inject, InjectionToken, OnInit, signal, WritableSignal} from '@angular/core';
+import {Directive, Inject, inject, InjectionToken, OnInit, signal, viewChild, WritableSignal} from '@angular/core';
 import {Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {ComponentType} from '@angular/cdk/overlay';
@@ -10,7 +10,7 @@ import {StorageService} from './services/storage.service';
 import {Location} from '@angular/common';
 import {User} from './models/usuario';
 import {FormGroup} from '@angular/forms';
-import {PageEvent} from '@angular/material/paginator';
+import {MatPaginator, PageEvent} from '@angular/material/paginator';
 import {MODULES_MENUS} from './shared/modules_menus';
 
 export enum TYPE_EVENT {
@@ -85,9 +85,19 @@ export abstract class BaseDirective<T = any> implements OnInit {
   /** Sinal para controlar se deve mostrar registros inativos (apenas para admins) */
   public showInactive = signal<boolean>(false);
 
-  /** Alterna o filtro de exibição de inativos e recarrega os dados */
+  /** Paginador da listagem, quando a tela possui um. */
+  protected readonly paginator = viewChild(MatPaginator);
+
+  /** Sem o toggle, lista só ativos; com o toggle, lista ativos e inativos (sem filtro). */
+  private get activeFilter(): object {
+    return this.showInactive() ? {} : {'is_active': true};
+  }
+
+  /** Alterna o filtro de exibição de inativos e recarrega os dados a partir da primeira página */
   public toggleShowInactive(): void {
     this.showInactive.set(!this.showInactive());
+    const paginator = this.paginator();
+    if (paginator) paginator.pageIndex = 0;
     this.ngOnInit();
   }
 
@@ -152,7 +162,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
     const params = {
       'offset': event.pageIndex,
       'limit': event.pageSize,
-      'is_active': !this.showInactive(),
+      ...this.activeFilter,
       ...(this.conf.params as object)
     }
     this.getHttp(params).subscribe((r: T) => this.data = r)
@@ -186,7 +196,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
 
   public ngOnInit(): void {
     const params = {
-      'is_active': !this.showInactive(),
+      ...this.activeFilter,
       ...(this.conf.params as object)
     };
     if (this.conf.getOnInit) this.getHttp(params).subscribe(r => this.data = r);
