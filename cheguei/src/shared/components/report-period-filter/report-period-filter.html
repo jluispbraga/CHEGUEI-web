@@ -1,0 +1,21 @@
+<ng-container [formGroup]="formGroup()">
+  <mat-form-field appearance="fill">
+    <mat-label>Data Inicial</mat-label>
+    <input matInput type="date" required formControlName="start_date">
+    @if (formGroup().get('start_date')?.hasError('required')) {
+      <mat-error>Data inicial é obrigatória</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Data Final</mat-label>
+    <input matInput type="date" required formControlName="end_date">
+    @if (formGroup().get('end_date')?.hasError('required')) {
+      <mat-error>Data final é obrigatória</mat-error>
+    }
+  </mat-form-field>
+</ng-container>
+
+@if (formGroup().hasError('periodRange')) {
+  <p class="period-error" role="alert">A data inicial deve ser anterior ou igual à data final.</p>
+}
