@@ -125,6 +125,11 @@ export abstract class BaseDirective<T = any> implements OnInit {
     return this.data?.['results'] as T[];
   }
 
+  /** true na tela de criação (rota .../new); false na edição. */
+  public get isNew(): boolean {
+    return this.typeEvent === TYPE_EVENT.POST;
+  }
+
   public get v(): T {
     return this.fbGroup.value;
   }
