@@ -1,0 +1,113 @@
+<div class="content">
+  <div class="options">
+    <div class="left-actions">
+      <app-list-search placeholder="Buscar por descrição, empresa ou data" (search)="applySearch($event)"></app-list-search>
+
+      <button mat-raised-button (click)="navigateTo('/beat/holiday/new')">
+        Novo feriado ou ponte
+      </button>
+
+      @if (isAdmin) {
+        <mat-slide-toggle
+          [checked]="showInactive()"
+          (change)="toggleShowInactive()"
+          color="primary"
+          class="inactive-toggle">
+          Mostrar Inativos
+        </mat-slide-toggle>
+      }
+    </div>
+  </div>
+
+  <mat-card class="national-card">
+    <div class="national-header">
+      <mat-icon>event_available</mat-icon>
+      <div>
+        <h3>Feriados nacionais de {{ year }}</h3>
+        <p>Calculados automaticamente, inclusive a Sexta-feira Santa. Cadastre abaixo só os feriados estaduais, municipais e os dias ponte.</p>
+      </div>
+    </div>
+    <div class="national-list">
+      @for (day of nationalHolidays(); track day.date) {
+        <span class="national-chip"><strong>{{ day.date | date:'dd/MM' }}</strong> {{ day.name }}</span>
+      }
+    </div>
+  </mat-card>
+
+  <mat-card class="table-container">
+    <app-load-error [message]="loadError()"></app-load-error>
+    <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef> Data</th>
+        <td mat-cell *matCellDef="let element"> {{ element.date | date:'dd/MM/yyyy' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef> Descrição</th>
+        <td mat-cell *matCellDef="let element"> {{ element.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="kind">
+        <th mat-header-cell *matHeaderCellDef> Tipo</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="kind-badge" [class.bridge]="element.kind === 'bridge'">{{ kindLabel(element.kind) }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="enterprise">
+        <th mat-header-cell *matHeaderCellDef> Empresa</th>
+        <td mat-cell *matCellDef="let element"> {{ enterpriseName(element) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef> Status</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="status-badge" [class.active]="element.is_active" [class.inactive]="!element.is_active">
+            {{ element.is_active ? 'Ativo' : 'Inativo' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions" stickyEnd>
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let element">
+          <div class="edit-btn">
+            <button mat-menu-item (click)="navigateTo(`/beat/holiday/${element.id}`)">
+              <mat-icon>edit</mat-icon>
+              Editar
+            </button>
+
+            @if (element.is_active) {
+              <button mat-menu-item (click)="onToggleActive(element)" class="delete-btn">
+                <mat-icon>block</mat-icon>
+                Desativar
+              </button>
+            } @else if (isAdmin) {
+              <button mat-menu-item (click)="onToggleActive(element)" class="activate-btn">
+                <mat-icon>check_circle</mat-icon>
+                Reativar
+              </button>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          [class.row-inactive]="!row.is_active"
+          (dblclick)="navigateTo(`/beat/holiday/${row.id}`)"></tr>
+
+      @if (dataSource) {
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cel p-4" colspan="6">Nenhum feriado local ou dia ponte cadastrado</td>
+        </tr>
+      }
+    </table>
+    <mat-paginator [length]="data?.count || 0"
+                   [pageSize]="10"
+                   [pageSizeOptions]="[5, 10, 25, 100]"
+                   (page)="pageChanged($event)"
+                   aria-label="Selecionar página">
+    </mat-paginator>
+  </mat-card>
+</div>

@@ -18,7 +18,8 @@ export const MODULES_MENUS = [
     module: 'PONTO',
     menus: [
       {name: 'Jornadas', route: '/beat/journey'},
-      {name: 'Registro', route: '/beat/journey-record'}
+      {name: 'Registro', route: '/beat/journey-record'},
+      {name: 'Feriados e pontes', route: '/beat/holiday'},
     ]
   },
   {
