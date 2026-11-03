@@ -7,6 +7,8 @@ import {URLS} from '../../../URLS';
 import {JourneyRecord as JourneyRecordModel} from '../../../models/journey-record';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialog} from '../../../shared/components/confirm-dialog/confirm-dialog';
+import {PunchMapDialog} from '../../../shared/components/punch-map/punch-map-dialog';
+import {hasLocations} from '../../../models/punch-location';
 import {BaseService} from '../../../shared/baseService';
 
 const confComponent: OPTIONS = {
@@ -28,11 +30,20 @@ const confComponent: OPTIONS = {
 export class JourneyRecord extends BaseDirective<JourneyRecordModel> implements OnInit {
   public displayedColumns: string[] = ['employee', 'date', 'check_in', 'check_out', 'status', 'actions'];
 
+  public readonly hasLocations = hasLocations;
   private dialog = inject(MatDialog);
   private service = new BaseService(URLS.JOURNEY_RECORD);
 
   constructor() {
     super(confComponent);
+  }
+
+  public openLocations(record: JourneyRecordModel): void {
+    this.dialog.open(PunchMapDialog, {
+      width: '640px',
+      maxWidth: '95vw',
+      data: {record, employeeName: record.employee?.user?.name},
+    });
   }
 
   public onToggleActive(record: JourneyRecordModel): void {

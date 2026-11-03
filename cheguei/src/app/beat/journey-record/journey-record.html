@@ -60,6 +60,13 @@
               Editar
             </button>
 
+            @if (hasLocations(element)) {
+              <button mat-menu-item (click)="openLocations(element)">
+                <mat-icon>location_on</mat-icon>
+                Ver locais
+              </button>
+            }
+
             @if (element.is_active) {
               <button mat-menu-item (click)="onToggleActive(element)" class="delete-btn">
                 <mat-icon>block</mat-icon>

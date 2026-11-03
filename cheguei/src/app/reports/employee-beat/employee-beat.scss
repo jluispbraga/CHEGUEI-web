@@ -286,3 +286,10 @@
   margin-left: auto;
   flex-shrink: 0;
 }
+
+// O estilo global de button (padding 8px 24px !important) espreme o ícone do mat-icon-button.
+button.location-btn:not(.mdc-switch) {
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+}

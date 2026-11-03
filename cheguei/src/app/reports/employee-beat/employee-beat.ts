@@ -1,4 +1,7 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
+import {MatDialog} from '@angular/material/dialog';
+import {hasLocations, LocatedRecord} from '../../../models/punch-location';
+import {PunchMapDialog} from '../../../shared/components/punch-map/punch-map-dialog';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {URLS} from '../../../URLS';
@@ -28,6 +31,8 @@ interface EmployeeBeatRecord {
   worked_minutes?: number;
   absence?: boolean;
   journey?: any;
+  /** Local de cada marcação feita pelo app (check_in, lunch_start, ...) */
+  locations?: LocatedRecord['locations'];
 }
 
 const confComponent: OPTIONS = {
@@ -55,8 +60,10 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
   public filtered = false;
   public displayedColumns: string[] = [
     'employee', 'date', 'check_in', 'lunch_start', 'lunch_end', 'check_out',
-    'lunch_break', 'worked_minutes', 'absence',
+    'lunch_break', 'worked_minutes', 'location', 'absence',
   ];
+  public readonly hasLocations = hasLocations;
+  private dialog = inject(MatDialog);
 
   constructor(private fb: FormBuilder) {
     super(confComponent);
@@ -108,6 +115,14 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
 
   protected override buildListFilters(): object {
     return {...this.appliedFilters, ...this.searchFilter()};
+  }
+
+  public openLocations(record: EmployeeBeatRecord): void {
+    this.dialog.open(PunchMapDialog, {
+      width: '640px',
+      maxWidth: '95vw',
+      data: {record, employeeName: record.employee?.user?.name || this.selectedEmployeeName},
+    });
   }
 
   // ── Totais ─────────────────────────────────────────────────────────────────
