@@ -3,6 +3,10 @@
     <div class="left-actions">
       <app-list-search placeholder="Buscar por descrição, empresa ou data" (search)="applySearch($event)"></app-list-search>
 
+      <button mat-raised-button (click)="navigateTo('/reports/calendar')">
+        Abrir calendário
+      </button>
+
       <button mat-raised-button (click)="navigateTo('/beat/holiday/new')">
         Novo feriado ou ponte
       </button>

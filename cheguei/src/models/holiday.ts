@@ -22,4 +22,21 @@ export interface NonWorkingDay {
   date: string;
   name: string;
   kind: HolidayKind | 'national';
+  /** Cadastro em Holiday (null para feriado nacional). */
+  holiday_id: number | null;
+  /** null = vale para todas as empresas. */
+  enterprise_id: number | null;
+}
+
+/** O que o usuário logado pode fazer no calendário (/beat/holiday/access/). */
+export interface HolidayAccess {
+  can_manage_bridge_days: boolean;
+  can_manage_holidays: boolean;
+}
+
+/** Grupo e se ele pode definir dias ponte (/beat/holiday/bridge_permission_groups/). */
+export interface BridgePermissionGroup {
+  id: number;
+  name: string;
+  has_permission: boolean;
 }

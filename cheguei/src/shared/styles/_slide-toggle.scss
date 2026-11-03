@@ -176,3 +176,13 @@ mat-slide-toggle,
     display: none !important;
   }
 }
+
+// Variante para fundos claros (cards brancos): o padrão acima é texto branco para as barras escuras.
+mat-slide-toggle.on-light,
+.mat-mdc-slide-toggle.on-light {
+  .mdc-label,
+  label {
+    color: var(--color-secondary) !important;
+    text-shadow: none;
+  }
+}

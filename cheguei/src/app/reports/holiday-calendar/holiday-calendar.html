@@ -1,0 +1,140 @@
+<div class="content">
+  <div class="page-header">
+    <mat-icon class="page-icon">calendar_month</mat-icon>
+    <div>
+      <h2 class="page-title">Calendário de feriados</h2>
+      <p class="page-description">
+        Feriados nacionais aparecem automaticamente. Selecione um dia útil para defini-lo como dia ponte:
+        ele deixa de contar como dia de trabalho no espelho de ponto, no relatório de faltas e no app.
+      </p>
+    </div>
+  </div>
+
+  <div class="calendar-layout">
+    <mat-card class="calendar-card">
+      <div class="calendar-toolbar">
+        <div class="month-nav">
+          <button mat-icon-button class="nav-btn" aria-label="Mês anterior" (click)="changeMonth(-1)"><mat-icon>chevron_left</mat-icon></button>
+          <h3>{{ monthLabel() }}</h3>
+          <button mat-icon-button class="nav-btn" aria-label="Próximo mês" (click)="changeMonth(1)"><mat-icon>chevron_right</mat-icon></button>
+          <button mat-stroked-button class="today-btn" (click)="goToToday()">Hoje</button>
+        </div>
+
+        <mat-form-field appearance="fill" class="enterprise-select">
+          <mat-label>Empresa</mat-label>
+          <mat-select [value]="enterpriseId() ?? 0" (selectionChange)="changeEnterprise($event.value || null)">
+            <mat-option [value]="0">Todas as empresas</mat-option>
+            @for (enterprise of enterprises(); track enterprise.id) {
+              <mat-option [value]="+enterprise.id">{{ enterprise.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot national"></i> Feriado</span>
+        <span><i class="dot bridge"></i> Dia ponte</span>
+        <span><i class="dot suggestion"></i> Sugestão de ponte</span>
+      </div>
+
+      <div class="calendar-grid" role="grid" [attr.aria-label]="monthLabel()">
+        @for (weekday of weekdays; track weekday) {
+          <div class="weekday" role="columnheader">{{ weekday }}</div>
+        }
+        @for (cell of cells(); track cell.iso) {
+          <div class="day-cell" role="gridcell" tabindex="0"
+                  [class.outside]="!cell.inMonth"
+                  [class.weekend]="cell.isWeekend"
+                  [class.today]="cell.isToday"
+                  [class.selected]="selected()?.iso === cell.iso"
+                  [class.is-holiday]="cell.day && cell.day.kind !== 'bridge'"
+                  [class.is-bridge]="cell.day?.kind === 'bridge'"
+                  [class.is-suggestion]="cell.suggestion && !cell.day"
+                  [attr.aria-label]="formatDate(cell.date) + (cell.day ? ' - ' + cell.day.name : '')"
+                  [attr.aria-selected]="selected()?.iso === cell.iso"
+                  (click)="select(cell)"
+                  (keydown.enter)="select(cell)"
+                  (keydown.space)="$event.preventDefault(); select(cell)">
+            <span class="day-number">{{ cell.date.getDate() }}</span>
+            @if (cell.day) {
+              <span class="day-label">{{ cell.day.name }}</span>
+            } @else if (cell.suggestion && !cell.isWeekend) {
+              <span class="day-label">Sugestão de ponte</span>
+            }
+          </div>
+        }
+      </div>
+    </mat-card>
+
+    <div class="side-panel">
+      <mat-card class="panel-card">
+        @if (selected(); as cell) {
+          <h3>{{ formatDate(cell.date) }}/{{ cell.date.getFullYear() }}</h3>
+
+          @if (cell.day; as day) {
+            <p class="day-kind" [class.bridge]="day.kind === 'bridge'">{{ kindLabels[day.kind] }}</p>
+            <p class="day-name">{{ day.name }}</p>
+            @if (day.kind !== 'national') {
+              <p class="muted">{{ enterpriseLabel(day.enterprise_id) }}</p>
+            }
+            @if (day.kind === 'bridge' && access().can_manage_bridge_days) {
+              <button mat-stroked-button class="danger-btn" [disabled]="saving()" (click)="removeBridge(cell)">
+                <mat-icon>event_busy</mat-icon> Remover dia ponte
+              </button>
+            }
+          } @else if (cell.isWeekend) {
+            <p class="muted">Fim de semana: não há expediente para definir como ponte.</p>
+          } @else if (access().can_manage_bridge_days) {
+            @if (cell.suggestion) {
+              <p class="hint"><mat-icon>lightbulb</mat-icon> Fica entre o feriado "{{ cell.suggestion }}" e o fim de semana.</p>
+            }
+            <mat-form-field appearance="fill">
+              <mat-label>Descrição do dia ponte</mat-label>
+              <input matInput [formControl]="bridgeName" maxlength="150">
+            </mat-form-field>
+            <p class="muted">Vale para: <strong>{{ enterpriseLabel(enterpriseId()) }}</strong> (troque no filtro de empresa).</p>
+            <button mat-flat-button color="primary" [disabled]="bridgeName.invalid || saving()" (click)="saveBridge(cell)">
+              <mat-icon>beach_access</mat-icon> Definir como dia ponte
+            </button>
+          } @else {
+            <p class="muted">Dia útil. Você não tem permissão para definir dias ponte: peça a um administrador
+              ou a alguém de um grupo autorizado.</p>
+          }
+        } @else {
+          <h3>Selecione um dia</h3>
+          <p class="muted">Clique em um dia do calendário para ver os detalhes{{ access().can_manage_bridge_days ? ' ou defini-lo como dia ponte' : '' }}.</p>
+        }
+      </mat-card>
+
+      <mat-card class="panel-card">
+        <h3>Próximos feriados e pontes</h3>
+        @for (day of upcoming(); track day.date) {
+          <div class="upcoming-item">
+            <span class="upcoming-date">{{ formatIso(day.date) }}</span>
+            <span class="upcoming-name">{{ day.name }}</span>
+            <span class="upcoming-kind" [class.bridge]="day.kind === 'bridge'">{{ day.kind === 'bridge' ? 'Ponte' : 'Feriado' }}</span>
+          </div>
+        } @empty {
+          <p class="muted">Nenhum feriado até o fim de {{ year() }}.</p>
+        }
+        @if (access().can_manage_holidays) {
+          <button mat-button class="link-btn" (click)="openList()">Cadastrar feriado estadual ou municipal</button>
+        }
+      </mat-card>
+
+      @if (access().can_manage_bridge_days) {
+        <mat-card class="panel-card">
+          <h3>Quem pode definir dias ponte</h3>
+          <p class="muted">Administradores sempre podem. Quem estiver em um grupo marcado também pode, inclusive liberar outros grupos.</p>
+          @for (group of groups(); track group.id) {
+            <mat-slide-toggle class="group-toggle on-light" color="primary" [checked]="group.has_permission" (change)="toggleGroup(group, $event)">
+              {{ group.name }}
+            </mat-slide-toggle>
+          } @empty {
+            <p class="muted">Nenhum grupo ativo cadastrado.</p>
+          }
+        </mat-card>
+      }
+    </div>
+  </div>
+</div>

@@ -281,3 +281,8 @@
   border-radius: var(--border-radius-sm);
   display: inline-block;
 }
+
+.page-header .calendar-link {
+  margin-left: auto;
+  flex-shrink: 0;
+}

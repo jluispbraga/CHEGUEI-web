@@ -27,6 +27,7 @@ export const MODULES_MENUS = [
     menus: [
       {name: 'Espelho de Ponto', route: '/reports/employee-beat'},
       {name: 'Faltas', route: '/reports/absences'},
+      {name: 'Calendário de feriados', route: '/reports/calendar'},
     ]
   }
 ]
