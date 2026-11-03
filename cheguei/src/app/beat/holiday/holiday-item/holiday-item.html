@@ -1,0 +1,48 @@
+<div class="content">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Novo feriado ou dia ponte" editTitle="Editar feriado ou dia ponte"></app-form-header>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Data</mat-label>
+        <input matInput [matDatepicker]="datePicker" required formControlName="date" placeholder="dd/mm/aaaa">
+        <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        @if (fbGroup.get('date')?.hasError('matDatepickerParse')) {
+          <mat-error>Data inválida (use dd/mm/aaaa)</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Descrição</mat-label>
+        <input matInput placeholder="Ex.: Aniversário de Manaus" required formControlName="name" maxlength="150">
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Tipo</mat-label>
+        <mat-select formControlName="kind" required>
+          @for (kind of kinds; track kind.value) {
+            <mat-option [value]="kind.value">{{ kind.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Feriado: trabalho no dia vale 100%. Dia ponte: folga dada pela empresa (trabalho vale 50%).</mat-hint>
+      </mat-form-field>
+
+      <app-autocomplete
+        [field]="'name'"
+        [reference]="'id'"
+        [placeholder]="'Empresa (vazio = todas as empresas)'"
+        [formGroup]="fbGroup"
+        [fControlName]="'enterprise'"
+        [options]="enterprises"
+      ></app-autocomplete>
+
+      <div class="options">
+        <button mat-button type="button" class="btn-text" (click)="navigateTo('/beat/holiday')">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit"
+                [disabled]="!fbGroup.valid || isSaving"
+                (click)="onSubmit()">Salvar</button>
+      </div>
+    </mat-card>
+  </form>
+</div>
