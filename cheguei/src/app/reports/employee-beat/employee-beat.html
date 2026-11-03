@@ -90,6 +90,10 @@
         </div>
       }
 
+      <div class="results-search">
+        <app-list-search placeholder="Buscar nos resultados por data (dd/mm ou dd/mm/aaaa)" (search)="applySearch($event)"></app-list-search>
+      </div>
+
       <app-load-error [message]="loadError()"></app-load-error>
       <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
 

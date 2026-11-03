@@ -92,6 +92,9 @@ export abstract class BaseDirective<T = any> implements OnInit {
   /** Sinal para controlar se deve mostrar registros inativos (apenas para admins) */
   public showInactive = signal<boolean>(false);
 
+  /** Termo da busca global da listagem (vazio = sem busca). */
+  public searchTerm = signal<string>('');
+
   /** Paginador da listagem, quando a tela possui um. */
   protected readonly paginator = viewChild(MatPaginator);
 
@@ -101,6 +104,23 @@ export abstract class BaseDirective<T = any> implements OnInit {
     const paginator = this.paginator();
     if (paginator) paginator.pageIndex = 0;
     this.ngOnInit();
+  }
+
+  /** Aplica a busca global e recarrega a listagem a partir da primeira página */
+  public applySearch(term: string): void {
+    this.searchTerm.set(term);
+    const paginator = this.paginator();
+    if (!paginator) {
+      this.loadData(this.buildListFilters());
+      return;
+    }
+    paginator.pageIndex = 0;
+    this.pageChanged({pageIndex: 0, pageSize: paginator.pageSize, length: paginator.length});
+  }
+
+  /** Parâmetro `search` da busca global, quando há termo digitado. */
+  protected searchFilter(): object {
+    return this.searchTerm() ? {'search': this.searchTerm()} : {};
   }
 
   /** Verifica se o usuário logado é administrador */
@@ -161,6 +181,7 @@ export abstract class BaseDirective<T = any> implements OnInit {
   protected buildListFilters(): object {
     return {
       ...(this.showInactive() ? {} : {'is_active': true}),
+      ...this.searchFilter(),
       ...(this.conf.params as object)
     };
   }
