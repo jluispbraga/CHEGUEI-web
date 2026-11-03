@@ -44,7 +44,7 @@
   .filter-fields {
     display: flex;
     gap: var(--spacing-md);
-    align-items: flex-end;
+    align-items: flex-start;
     flex-wrap: wrap;
 
     app-autocomplete,
@@ -54,7 +54,7 @@
     }
 
     button {
-      height: 56px;
+      height: 72px; // mesma altura do .mat-mdc-text-field-wrapper dos campos ao lado
       min-width: 140px;
     }
   }
