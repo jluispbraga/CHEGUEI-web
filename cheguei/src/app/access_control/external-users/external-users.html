@@ -1,6 +1,8 @@
 <div class="content">
   <div class="options">
     <div class="left-actions">
+      <app-list-search placeholder="Buscar por No., nome, usuário ou e-mail" (search)="applySearch($event)"></app-list-search>
+
       <button mat-raised-button (click)="navigateTo('/access_control/external-user/new')">
         Novo usuário externo
       </button>

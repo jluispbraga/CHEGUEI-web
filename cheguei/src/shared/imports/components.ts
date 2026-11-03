@@ -4,6 +4,7 @@ import {ConfirmDialog} from '../components/confirm-dialog/confirm-dialog';
 import {LoadError} from '../components/load-error/load-error';
 import {FormHeader} from '../components/form-header/form-header';
 import {ReportPeriodFilter} from '../components/report-period-filter/report-period-filter';
+import {ListSearch} from '../components/list-search/list-search';
 
 export const SHARED_COMPONENTS = [
   Autocomplete,
@@ -12,4 +13,5 @@ export const SHARED_COMPONENTS = [
   LoadError,
   FormHeader,
   ReportPeriodFilter,
+  ListSearch,
 ]

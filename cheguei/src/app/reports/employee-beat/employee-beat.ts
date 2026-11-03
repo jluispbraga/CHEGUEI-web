@@ -103,11 +103,11 @@ export class EmployeeBeat extends BaseDirective<EmployeeBeatRecord> implements O
     this.filtered = true;
 
     this.appliedFilters = params;
-    this.loadData(params);
+    this.loadData(this.buildListFilters());
   }
 
   protected override buildListFilters(): object {
-    return this.appliedFilters;
+    return {...this.appliedFilters, ...this.searchFilter()};
   }
 
   // ── Totais ─────────────────────────────────────────────────────────────────

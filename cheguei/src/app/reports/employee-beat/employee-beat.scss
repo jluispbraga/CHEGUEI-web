@@ -90,6 +90,12 @@
 .table-container {
   animation: fadeInUp 0.6s ease-out;
 
+  .results-search {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--spacing-md);
+  }
+
   h3 {
     margin-bottom: var(--spacing-md);
     color: var(--color-primary);
