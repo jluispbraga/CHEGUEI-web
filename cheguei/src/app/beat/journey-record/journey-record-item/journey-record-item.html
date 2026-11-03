@@ -47,4 +47,14 @@
       </div>
     </mat-card>
   </form>
+
+  @if (!isNew && data) {
+    <mat-card class="fields locations-card">
+      <h3 class="locations-title">
+        <mat-icon>location_on</mat-icon>
+        Onde o ponto foi batido
+      </h3>
+      <app-punch-map [record]="data"></app-punch-map>
+    </mat-card>
+  }
 </div>
