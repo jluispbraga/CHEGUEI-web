@@ -1,0 +1,11 @@
+@use '@angular/material' as mat;
+
+// Sem tema do Material, o tooltip ficava com fundo transparente por cima das tabelas.
+:root {
+  @include mat.tooltip-overrides((
+    container-color: var(--color-secondary),
+    supporting-text-color: var(--color-whiteish),
+    container-shape: 8px,
+    supporting-text-size: 12px,
+  ));
+}
