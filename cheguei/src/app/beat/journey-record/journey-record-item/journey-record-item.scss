@@ -9,3 +9,11 @@
   margin: 0 0 12px;
   color: var(--color-primary);
 }
+
+.history {
+  margin-top: var(--spacing-md);
+
+  ul {
+    padding-left: var(--spacing-lg);
+  }
+}

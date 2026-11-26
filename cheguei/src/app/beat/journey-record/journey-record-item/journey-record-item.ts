@@ -1,6 +1,8 @@
 import {Component, OnInit} from '@angular/core';
 import {MATERIAL_MODULES} from '../../../../shared/imports/modules';
 import {BaseDirective, OPTIONS, TYPE_EVENT} from '../../../../base.directive';
+import {signal} from '@angular/core';
+import {DatePipe} from '@angular/common';
 import {JourneyRecord} from '../../../../models/journey-record';
 import {FormBuilder, Validators} from '@angular/forms';
 import {URLS} from '../../../../URLS';
@@ -22,6 +24,7 @@ const confComponent: OPTIONS = {
   imports: [
     ...MATERIAL_MODULES,
     ...SHARED_COMPONENTS,
+    DatePipe,
     MatDatepicker,
     MatDatepickerInput,
     MatDatepickerToggle,
@@ -33,6 +36,7 @@ const confComponent: OPTIONS = {
 export class JourneyRecordItem extends BaseDirective<JourneyRecord> implements OnInit {
   public journeyApi: BaseService<Journey>;
   public journeys: OptionPaginatedResult;
+  public history = signal<any[]>([]);
   public today: string = new Date().toISOString().split('T')[0];
 
   constructor(private fb: FormBuilder) {
@@ -46,6 +50,7 @@ export class JourneyRecordItem extends BaseDirective<JourneyRecord> implements O
       lunch_start: [null],
       lunch_end:   [null],
       check_out:   [null],
+      justification: [null, [Validators.required, Validators.minLength(5)]],
     })
   }
 
@@ -56,6 +61,8 @@ export class JourneyRecordItem extends BaseDirective<JourneyRecord> implements O
 
   public override updateFG(): void {
     const id: string = this.activateRoute.split('/').pop()
+    new BaseService<any>(URLS.JOURNEY_RECORD).getHttp({id: `${id}/history`})
+      .subscribe(h => this.history.set(Array.isArray(h) ? h : []));
     this.getHttp({id}).subscribe(r => {
       this.data = r
       // Formatar data para o input date

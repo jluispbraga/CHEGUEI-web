@@ -39,6 +39,24 @@
         <mat-label>Horário de saída</mat-label>
         <input matInput type="time" formControlName="check_out">
       </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Justificativa do ajuste</mat-label>
+        <textarea matInput rows="3" required minlength="5" formControlName="justification"
+                  placeholder="Explique por que o registro está sendo lançado ou alterado"></textarea>
+        @if (fbGroup.get('justification')?.hasError('minlength')) {
+          <mat-error>Informe ao menos 5 caracteres</mat-error>
+        }
+      </mat-form-field>
+      @if (!isNew && history().length) {
+        <section class="history" aria-label="Histórico de ajustes">
+          <h3>Histórico de ajustes</h3>
+          <ul>
+            @for (h of history(); track h.id) {
+              <li><strong>{{ h.created_at | date:'dd/MM/yyyy HH:mm' }}</strong> · {{ h.author || 'Sistema' }}: {{ h.justification }}</li>
+            }
+          </ul>
+        </section>
+      }
       <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/beat/journey-record')" (save)="onSubmit()"></app-form-actions>
     </mat-card>
   </form>
