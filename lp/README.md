@@ -1,4 +1,4 @@
-# CHEGUEI-lp
+# lp (landing page)
 
 Landing page institucional (pasta dentro do repositório CHEGUEI-web) (https://cheguei.agr.br). Site estático em HTML + CSS puro, sem build, sem cookies e sem analytics.
 
