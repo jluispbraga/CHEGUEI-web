@@ -135,8 +135,8 @@ mat-sidenav-container {
   background: transparent;
 }
 
-.mobile-nav {
-  width: 260px;
+.side-nav {
+  width: 240px;
   padding: var(--spacing-md);
   background-color: var(--color-background) !important;
   box-shadow: var(--shadow-xl);
@@ -165,5 +165,18 @@ mat-sidenav-container {
     justify-content: flex-start !important;
     background-color: transparent !important;
     color: var(--color-secondary) !important;
+  }
+
+  button.active {
+    background-color: var(--color-light-blue) !important;
+    color: var(--color-primary) !important;
+    font-weight: var(--font-weight-semibold) !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .side-nav {
+    border-right: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: none;
   }
 }

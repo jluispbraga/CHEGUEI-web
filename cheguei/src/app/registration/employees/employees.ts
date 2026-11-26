@@ -1,7 +1,7 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
 import {LoadError} from '../../../shared/components/load-error/load-error';
-import {ListSearch} from '../../../shared/components/list-search/list-search';
+import {ListToolbar} from '../../../shared/components/list-toolbar/list-toolbar';
 import {BaseDirective, OPTIONS} from '../../../base.directive';
 import {URLS} from '../../../URLS';
 import {Employee} from '../../../models/employee';
@@ -22,7 +22,7 @@ const confComponent: OPTIONS = {
   imports: [
     ...MATERIAL_MODULES,
     LoadError,
-    ListSearch,
+    ListToolbar,
   ],
   templateUrl: './employees.html',
   styleUrl: './employees.scss'

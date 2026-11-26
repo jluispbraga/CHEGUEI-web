@@ -21,12 +21,7 @@
         }
       </mat-form-field>
 
-      <div class="options">
-        <button mat-button type="button" class="btn-text" (click)="navigateTo('/registration/enterprises')">Cancelar</button>
-        <button mat-flat-button color="primary" type="submit"
-                [disabled]="!fbGroup.valid || isSaving"
-                (click)="onSubmit()">Salvar</button>
-      </div>
+      <app-form-actions [invalid]="!fbGroup.valid" [saving]="isSaving" (cancel)="navigateTo('/registration/enterprises')" (save)="onSubmit()"></app-form-actions>
     </mat-card>
   </form>
 </div>

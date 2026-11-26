@@ -49,6 +49,11 @@ export class Base extends BaseDirective{
     this.getMenus();
   }
 
+  /** Item do menu lateral ativo: a rota atual começa com a rota do item. */
+  public isActive(route: string): boolean {
+    return this.router.url.split('?')[0].startsWith(route);
+  }
+
   public getModuleDisplayName(module: string): string {
     return this.moduleDisplayNames[module] || module;
   }

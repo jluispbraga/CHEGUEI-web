@@ -5,6 +5,8 @@ import {LoadError} from '../components/load-error/load-error';
 import {FormHeader} from '../components/form-header/form-header';
 import {ReportPeriodFilter} from '../components/report-period-filter/report-period-filter';
 import {ListSearch} from '../components/list-search/list-search';
+import {ListToolbar} from '../components/list-toolbar/list-toolbar';
+import {FormActions} from '../components/form-actions/form-actions';
 import {PunchMap} from '../components/punch-map/punch-map';
 
 export const SHARED_COMPONENTS = [
@@ -16,4 +18,6 @@ export const SHARED_COMPONENTS = [
   ReportPeriodFilter,
   ListSearch,
   PunchMap,
+  ListToolbar,
+  FormActions,
 ]

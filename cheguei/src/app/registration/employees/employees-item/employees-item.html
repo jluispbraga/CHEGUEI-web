@@ -109,16 +109,7 @@
       </div>
 
       <!-- Ações do formulário -->
-      <div class="options">
-        <button mat-button type="button" class="btn-text" (click)="navigateTo('/registration/employees')">
-          Cancelar
-        </button>
-        <button mat-flat-button color="primary" type="submit"
-                [disabled]="!fbGroup.valid"
-                (click)="onSubmit()">
-          Salvar
-        </button>
-      </div>
+      <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/registration/employees')" (save)="onSubmit()"></app-form-actions>
 
     </mat-card>
   </form>

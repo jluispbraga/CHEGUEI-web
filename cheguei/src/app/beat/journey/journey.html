@@ -1,23 +1,12 @@
 <div class="content">
-  <div class="options">
-    <div class="left-actions">
-      <app-list-search placeholder="Buscar por No., funcionário ou escala" (search)="applySearch($event)"></app-list-search>
-
-      <button mat-raised-button (click)="navigateTo('/beat/journey/new')">
-        Nova jornada
-      </button>
-
-      @if (isAdmin) {
-        <mat-slide-toggle
-          [checked]="showInactive()"
-          (change)="toggleShowInactive()"
-          color="primary"
-          class="inactive-toggle">
-          Mostrar Inativos
-        </mat-slide-toggle>
-      }
-    </div>
-  </div>
+  <app-list-toolbar
+    placeholder="Buscar por No., funcionário ou escala"
+    createLabel="Nova jornada"
+    [showInactive]="showInactive()"
+    [canToggleInactive]="isAdmin"
+    (search)="applySearch($event)"
+    (create)="navigateTo('/beat/journey/new')"
+    (toggleInactive)="toggleShowInactive()"></app-list-toolbar>
 
   <mat-card class="table-container">
     <app-load-error [message]="loadError()"></app-load-error>
