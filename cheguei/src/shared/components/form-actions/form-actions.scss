@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: var(--spacing-md);
+  background: var(--color-background, #fff);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) 0;
+}

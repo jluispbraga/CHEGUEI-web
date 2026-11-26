@@ -1,23 +1,12 @@
 <div class="content">
-  <div class="options">
-    <div class="left-actions">
-      <app-list-search placeholder="Buscar por No., nome, usuário ou e-mail" (search)="applySearch($event)"></app-list-search>
-
-      <button mat-raised-button (click)="navigateTo('/access_control/user/new')">
-        Novo usuário
-      </button>
-
-      @if (isAdmin) {
-        <mat-slide-toggle
-          [checked]="showInactive()"
-          (change)="toggleShowInactive()"
-          color="primary"
-          class="inactive-toggle">
-          Mostrar Inativos
-        </mat-slide-toggle>
-      }
-    </div>
-  </div>
+  <app-list-toolbar
+    placeholder="Buscar por No., nome, usuário ou e-mail"
+    createLabel="Novo usuário"
+    [showInactive]="showInactive()"
+    [canToggleInactive]="isAdmin"
+    (search)="applySearch($event)"
+    (create)="navigateTo('/access_control/user/new')"
+    (toggleInactive)="toggleShowInactive()"></app-list-toolbar>
 
   <mat-card class="table-container">
     <app-load-error [message]="loadError()"></app-load-error>
@@ -49,6 +38,13 @@
               <mat-icon>edit</mat-icon>
               Editar
             </button>
+
+            @if (isAdmin && element.is_active && element.email) {
+              <button mat-menu-item (click)="onSendFirstAccess(element)">
+                <mat-icon>mail</mat-icon>
+                Enviar link de acesso
+              </button>
+            }
 
             @if (element.is_active) {
               @if (element.username !== 'admin') {

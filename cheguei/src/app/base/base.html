@@ -1,66 +1,42 @@
 <div class="app-wrapper">
   <mat-toolbar>
-    @if (isHandset()) {
     <div class="navigations">
-      <button mat-icon-button class="menu-button" aria-label="Abrir menu" (click)="isNavOpen = !isNavOpen">
-        <mat-icon>menu</mat-icon>
-      </button>
-      <span class="current-module">{{ getModuleDisplayName(actualModule()) }}</span>
-    </div>
-    <div class="user-class">
-      <button class="logout" mat-icon-button aria-label="Sair" (click)="logOut()">
-        <mat-icon>logout</mat-icon>
-      </button>
-    </div>
-    } @else {
-    <div class="navigations">
-      @if (canGoBack()) {
-        <button mat-icon-button (click)="goBack()" class="back-button" title="Voltar">
+      @if (isHandset()) {
+        <button mat-icon-button class="menu-button" aria-label="Abrir menu" (click)="isNavOpen = !isNavOpen">
+          <mat-icon>menu</mat-icon>
+        </button>
+      } @else if (canGoBack()) {
+        <button mat-icon-button (click)="goBack()" class="back-button" title="Voltar" aria-label="Voltar">
           <mat-icon>arrow_back</mat-icon>
         </button>
       }
-      <button mat-button cdkOverlayOrigin (click)="isOpen = !isOpen" #trigger="cdkOverlayOrigin">
-        {{ getModuleDisplayName(actualModule()) }}
-      </button>
-      <ng-template
-        cdkConnectedOverlay
-        [cdkConnectedOverlayOrigin]="trigger"
-        [cdkConnectedOverlayOpen]="isOpen"
-        (overlayOutsideClick)="isOpen = false"
-        (detach)="isOpen = false">
-        <mat-card class="modules">
-          @for (module of MODULES_MENUS; track module) {
-            <mat-divider></mat-divider>
-            <button mat-menu-item (click)="setModule(module.module)">
-              {{ getModuleDisplayName(module.module) }}
-            </button>
-          }
-        </mat-card>
-      </ng-template>
-      @for (menus of menus(); track menus) {
-        <button mat-button (click)="goTo(menus)">{{ menus.name }}</button>
-      }
+      <span class="current-module">{{ isHandset() ? getModuleDisplayName(actualModule()) : 'CHEGUEI' }}</span>
     </div>
     <div class="user-class">
-      <strong>
-        {{ user?.name }}
-      </strong>
-      <button class="logout" mat-button (click)="logOut()">
-        <mat-icon>logout</mat-icon>
-        Sair
-      </button>
+      @if (isHandset()) {
+        <button class="logout" mat-icon-button aria-label="Sair" (click)="logOut()">
+          <mat-icon>logout</mat-icon>
+        </button>
+      } @else {
+        <strong>{{ user?.name }}</strong>
+        <button class="logout" mat-button (click)="logOut()">
+          <mat-icon>logout</mat-icon>
+          Sair
+        </button>
+      }
     </div>
-    }
   </mat-toolbar>
 
   <mat-sidenav-container class="content-wrapper">
-    <mat-sidenav class="mobile-nav" mode="over" [opened]="isHandset() && isNavOpen" (closed)="isNavOpen = false">
+    <mat-sidenav class="side-nav" [mode]="isHandset() ? 'over' : 'side'" [opened]="!isHandset() || isNavOpen" (closed)="isNavOpen = false">
       <nav aria-label="Menu principal">
-        <p class="nav-user">{{ user?.name }}</p>
+        @if (isHandset()) {
+          <p class="nav-user">{{ user?.name }}</p>
+        }
         @for (module of MODULES_MENUS; track module.module) {
           <p class="nav-module">{{ getModuleDisplayName(module.module) }}</p>
           @for (menu of module.menus; track menu.route) {
-            <button mat-button type="button" (click)="goToFromNav(module.module, menu)">{{ menu.name }}</button>
+            <button mat-button type="button" [class.active]="isActive(menu.route)" [attr.aria-current]="isActive(menu.route) ? 'page' : null" (click)="goToFromNav(module.module, menu)">{{ menu.name }}</button>
           }
         }
       </nav>

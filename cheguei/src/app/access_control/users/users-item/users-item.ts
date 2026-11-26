@@ -1,6 +1,7 @@
 import {Component} from '@angular/core';
 import {MATERIAL_MODULES} from '../../../../shared/imports/modules';
 import {FormHeader} from '../../../../shared/components/form-header/form-header';
+import {FormActions} from '../../../../shared/components/form-actions/form-actions';
 import {BaseDirective, OPTIONS, TYPE_EVENT} from '../../../../base.directive';
 import {User} from '../../../../models/usuario';
 import {URLS} from '../../../../URLS';
@@ -18,6 +19,7 @@ const confComponent: OPTIONS = {
   imports: [
     ...MATERIAL_MODULES,
     FormHeader,
+    FormActions,
   ],
   templateUrl: './users-item.html',
   styleUrl: './users-item.scss'

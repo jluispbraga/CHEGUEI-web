@@ -20,12 +20,7 @@
         <mat-hint>Mínimo de 8 caracteres. Na edição, deixe em branco para manter a senha atual.</mat-hint>
       </mat-form-field>
 
-      <div class="options">
-        <button mat-button type="button" class="btn-text" (click)="navigateTo('/access_control/user/')">Cancelar</button>
-        <button mat-flat-button color="primary" type="submit"
-                [disabled]="!fbGroup.valid"
-                (click)="onSubmit()">Salvar</button>
-      </div>
+      <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/access_control/user/')" (save)="onSubmit()"></app-form-actions>
     </mat-card>
   </form>
 </div>

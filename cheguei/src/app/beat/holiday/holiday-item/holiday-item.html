@@ -37,12 +37,7 @@
         [options]="enterprises"
       ></app-autocomplete>
 
-      <div class="options">
-        <button mat-button type="button" class="btn-text" (click)="navigateTo('/beat/holiday')">Cancelar</button>
-        <button mat-flat-button color="primary" type="submit"
-                [disabled]="!fbGroup.valid || isSaving"
-                (click)="onSubmit()">Salvar</button>
-      </div>
+      <app-form-actions [invalid]="!fbGroup.valid" [saving]="isSaving" (cancel)="navigateTo('/beat/holiday')" (save)="onSubmit()"></app-form-actions>
     </mat-card>
   </form>
 </div>

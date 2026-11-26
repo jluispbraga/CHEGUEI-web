@@ -7,12 +7,7 @@
         <input matInput placeholder="Nome" required formControlName="name">
       </mat-form-field>
 
-      <div class="options">
-        <button mat-button type="button" class="btn-text" (click)="navigateTo('/access_control/group/')">Cancelar</button>
-        <button mat-flat-button color="primary" type="submit"
-                [disabled]="!fbGroup.valid"
-                (click)="onSubmit()">Salvar</button>
-      </div>
+      <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/access_control/group/')" (save)="onSubmit()"></app-form-actions>
     </mat-card>
   </form>
 

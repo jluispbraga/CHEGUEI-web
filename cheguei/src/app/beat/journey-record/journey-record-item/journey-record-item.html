@@ -39,12 +39,7 @@
         <mat-label>Horário de saída</mat-label>
         <input matInput type="time" formControlName="check_out">
       </mat-form-field>
-      <div class="options">
-        <button mat-button type="button" class="btn-text" (click)="navigateTo('/beat/journey-record')">Cancelar</button>
-        <button mat-flat-button color="primary" type="submit"
-                [disabled]="!fbGroup.valid"
-                (click)="onSubmit()">Salvar</button>
-      </div>
+      <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/beat/journey-record')" (save)="onSubmit()"></app-form-actions>
     </mat-card>
   </form>
 

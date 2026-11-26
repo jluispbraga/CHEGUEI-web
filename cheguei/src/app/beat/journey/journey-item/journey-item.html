@@ -30,12 +30,7 @@
           <input matInput type="time" required formControlName="end_time">
         </mat-form-field>
       </div>
-      <div class="options">
-        <button mat-button type="button" class="btn-text" (click)="navigateTo('/beat/journey')">Cancelar</button>
-        <button mat-flat-button color="primary" type="submit"
-                [disabled]="!fbGroup.valid"
-                (click)="onSubmit()">Salvar</button>
-      </div>
+      <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/beat/journey')" (save)="onSubmit()"></app-form-actions>
     </mat-card>
   </form>
 </div>
