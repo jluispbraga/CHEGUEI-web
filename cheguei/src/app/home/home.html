@@ -4,6 +4,18 @@
     <span>Um sistema de ponto integrado.</span>
   </div>
   
+  @if (summary(); as s) {
+    <section class="today" aria-label="Resumo do dia">
+      <h3>Hoje{{ s.working_day ? '' : ' (sem expediente)' }}</h3>
+      <div class="today-grid">
+        <mat-card class="today-card"><strong>{{ s.present }}</strong><span>Presentes</span></mat-card>
+        <mat-card class="today-card"><strong>{{ s.absent }}</strong><span>Ausentes</span></mat-card>
+        <mat-card class="today-card"><strong>{{ s.pending_checkout }}</strong><span>Sem saída</span></mat-card>
+        <mat-card class="today-card"><strong>{{ s.beats }}</strong><span>Batidas</span></mat-card>
+      </div>
+    </section>
+  }
+
   <div class="modules-grid">
     @for (module_menu of MODULES_MENUS; track module_menu){
       <mat-card class="module-card" (click)="goToModule(module_menu.module)">
