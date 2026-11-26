@@ -1,39 +1,28 @@
 <mat-card class="table-container">
+  <h3>Permissões por área</h3>
   <app-load-error [message]="loadError()"></app-load-error>
-  <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
-    <ng-container matColumnDef="id">
-      <th mat-header-cell *matHeaderCellDef> No.</th>
-      <td mat-cell *matCellDef="let element"> {{ element.id }}</td>
+  <table mat-table [dataSource]="areas()" class="mat-elevation-z8">
+    <ng-container matColumnDef="area">
+      <th mat-header-cell *matHeaderCellDef>Área</th>
+      <td mat-cell *matCellDef="let row">{{ row.label }}</td>
     </ng-container>
 
-    <ng-container matColumnDef="name">
-      <th mat-header-cell *matHeaderCellDef> Nome</th>
-      <td mat-cell *matCellDef="let element"> {{ element.name }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef> Associado</th>
-      <td mat-cell *matCellDef="let element">
-        <mat-checkbox [checked]="alreadyAssigned(element, group.permissions)"
-                      (change)="checkPermission(element, $event)">Check me
-        </mat-checkbox>
-      </td>
-    </ng-container>
+    @for (col of columns; track col.verb) {
+      <ng-container [matColumnDef]="col.verb">
+        <th mat-header-cell *matHeaderCellDef>{{ col.label }}</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.permissions[col.verb]; as id) {
+            <mat-checkbox [checked]="isAssigned(id)" (change)="toggle(id, $event)"
+                          [attr.aria-label]="col.label + ' ' + row.label"></mat-checkbox>
+          }
+        </td>
+      </ng-container>
+    }
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-    @if (dataSource) {
-      <tr class="mat-row" *matNoDataRow>
-        <td class="mat-cel p-4" colspan="4">Nenhum registro encontrado</td>
-      </tr>
-    }
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell p-4" [attr.colspan]="displayedColumns.length">Nenhuma permissão encontrada</td>
+    </tr>
   </table>
-  <mat-paginator [length]="100"
-                 [pageSize]="10"
-                 [pageSizeOptions]="[5, 10, 25, 100]"
-                 (page)="pageChanged($event)"
-                 aria-label="Selecionar página">
-  </mat-paginator>
-
 </mat-card>

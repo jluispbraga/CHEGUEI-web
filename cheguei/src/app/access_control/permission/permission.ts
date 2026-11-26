@@ -1,18 +1,23 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, OnInit, signal} from '@angular/core';
+import {MatCheckboxChange} from '@angular/material/checkbox';
 import {MATERIAL_MODULES} from '../../../shared/imports/modules';
 import {LoadError} from '../../../shared/components/load-error/load-error';
-import {BaseDirective, OPTIONS} from '../../../base.directive';
+import {BaseService} from '../../../shared/baseService';
 import {URLS} from '../../../URLS';
 import {Group} from '../../../models/group';
-import {Permission} from '../../../models/permission';
-import {MatCheckboxChange} from '@angular/material/checkbox';
 import {apiErrorMessage} from '../../../shared/http/api-error';
+import {ToastService} from '../../../services/toast.service';
+import {inject} from '@angular/core';
 
-const confComponent: OPTIONS = {
-  endpoint: URLS.PERMISSION,
-  getOnInit: true,
+type Verb = 'view' | 'add' | 'change' | 'delete';
+
+interface PermissionArea {
+  area: string;
+  label: string;
+  permissions: Partial<Record<Verb, number>>;
 }
 
+/** Matriz Área x Ver/Criar/Editar/Desativar com as permissões do grupo. */
 @Component({
   selector: 'app-permission',
   imports: [
@@ -22,33 +27,43 @@ const confComponent: OPTIONS = {
   templateUrl: './permission.html',
   styleUrl: './permission.scss'
 })
-export class PermissionComponent extends BaseDirective<Permission>{
-  @Input() group: Group
+export class PermissionComponent implements OnInit {
+  @Input() group: Group;
 
-  public displayedColumns: string[] = ['id', 'name', 'actions'];
+  public readonly areas = signal<PermissionArea[]>([]);
+  public readonly loadError = signal<string | null>(null);
+  public readonly columns: {verb: Verb; label: string}[] = [
+    {verb: 'view', label: 'Ver'},
+    {verb: 'add', label: 'Criar'},
+    {verb: 'change', label: 'Editar'},
+    {verb: 'delete', label: 'Desativar'},
+  ];
+  public readonly displayedColumns = ['area', ...this.columns.map(c => c.verb)];
 
-  constructor() {
-    super(confComponent);
+  private readonly api = new BaseService<any>(URLS.PERMISSION);
+  private readonly toast = inject(ToastService);
+  private assigned = new Set<number>();
+
+  public ngOnInit(): void {
+    this.assigned = new Set((this.group?.permissions as number[] | undefined)?.map(Number) ?? []);
+    this.api.getHttp({id: 'grouped'}).subscribe({
+      next: r => this.areas.set(Array.isArray(r) ? r as PermissionArea[] : []),
+      error: () => this.loadError.set('Não foi possível carregar as permissões.'),
+    });
   }
 
-  public alreadyAssigned(element: Permission, permission_ids: number[]): boolean{
-    if (!permission_ids || !Array.isArray(permission_ids)) {
-      return false;
-    }
-    return permission_ids.includes(Number(element.id));
+  public isAssigned(id: number | undefined): boolean {
+    return id !== undefined && this.assigned.has(id);
   }
 
-  public checkPermission(permission: Permission, event: MatCheckboxChange): void {
-    const payload = {
-      'group_id': this.group.id,
-      'permission_id': permission.id,
-    }
-    this.postHttp(event.checked ? 'associate_group' : 'disassociate_group', payload).pipe()
-      .subscribe({
-        error: (err): void => {
-          event.source.checked = !event.checked;
-          this.toastService.showToast(apiErrorMessage(err, 'Erro ao alterar permissão'), 'error');
-        }
-      })
+  public toggle(id: number, event: MatCheckboxChange): void {
+    const payload = {group_id: this.group.id, permission_id: id};
+    this.api.postHttp(event.checked ? 'associate_group' : 'disassociate_group', payload).subscribe({
+      next: () => event.checked ? this.assigned.add(id) : this.assigned.delete(id),
+      error: err => {
+        event.source.checked = !event.checked;
+        this.toast.showToast(apiErrorMessage(err, 'Erro ao alterar permissão'), 'error');
+      },
+    });
   }
 }
