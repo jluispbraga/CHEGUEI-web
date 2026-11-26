@@ -7,6 +7,7 @@ import {URLS} from '../../../URLS';
 import {User} from '../../../models/usuario';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialog} from '../../../shared/components/confirm-dialog/confirm-dialog';
+import {apiErrorMessage} from '../../../shared/http/api-error';
 import {BaseService} from '../../../shared/baseService';
 
 const confComponent: OPTIONS = {
@@ -33,6 +34,13 @@ export class Users extends BaseDirective<User> implements OnInit {
 
   constructor() {
     super(confComponent);
+  }
+
+  public onSendFirstAccess(user: any): void {
+    this.service.postHttp({id: `${user.id}/first_access_link`}, {}).subscribe({
+      next: () => this.toastService.showToast(`Link enviado para ${user.email}.`, 'success'),
+      error: err => this.toastService.showToast(apiErrorMessage(err, 'Erro ao enviar o link.'), 'error')
+    });
   }
 
   public onToggleActive(user: User): void {

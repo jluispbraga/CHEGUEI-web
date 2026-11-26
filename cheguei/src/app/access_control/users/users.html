@@ -39,6 +39,13 @@
               Editar
             </button>
 
+            @if (isAdmin && element.is_active && element.email) {
+              <button mat-menu-item (click)="onSendFirstAccess(element)">
+                <mat-icon>mail</mat-icon>
+                Enviar link de acesso
+              </button>
+            }
+
             @if (element.is_active) {
               @if (element.username !== 'admin') {
                 <button mat-menu-item (click)="onToggleActive(element)" class="delete-btn">

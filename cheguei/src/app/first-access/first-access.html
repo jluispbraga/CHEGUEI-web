@@ -1,0 +1,32 @@
+<div class="layout-main">
+  <mat-card>
+    <h2>Defina sua senha</h2>
+    @if (done()) {
+      <p role="status">Senha definida! Redirecionando para o login...</p>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field>
+          <mat-label>Nova senha</mat-label>
+          <input matInput type="password" formControlName="password" autocomplete="new-password">
+          @if (form.controls.password.hasError('minlength')) {
+            <mat-error>Mínimo de 8 caracteres</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Confirmar senha</mat-label>
+          <input matInput type="password" formControlName="confirm" autocomplete="new-password">
+          @if (mismatch) {
+            <mat-error>As senhas não conferem</mat-error>
+          }
+        </mat-form-field>
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+        <button mat-flat-button color="primary" type="submit"
+                [disabled]="form.invalid || mismatch || saving()">
+          {{ saving() ? 'Salvando...' : 'Definir senha' }}
+        </button>
+      </form>
+    }
+  </mat-card>
+</div>
