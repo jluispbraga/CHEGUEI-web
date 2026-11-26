@@ -57,3 +57,8 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Publicar na Vercel (gratuito)
+1. Importe o repositório na Vercel e use `cheguei` como **Root Directory**.
+2. Em *Environment Variables*, defina `API_URL` com o endereço da API (ex.: `https://cheguei-api.onrender.com`). O `npm run build` grava esse valor em `src/enviroment.ts` antes de compilar.
+3. O `vercel.json` já define a saída (`dist/cheguei/browser`) e o fallback das rotas do Angular.
