@@ -10,6 +10,7 @@ import {BaseService} from '../../../../shared/baseService';
 import {OptionPaginatedResult} from '../../../../shared/components/autocomplete/autocomplete';
 import {Enterprise} from '../../../../models/enterprise';
 import {MatDialog} from '@angular/material/dialog';
+import {apiErrorMessage} from '../../../../shared/http/api-error';
 import {FaceCapture, CapturedFace} from '../../../../shared/components/face-capture/face-capture';
 
 const confComponent: OPTIONS = {
@@ -65,6 +66,29 @@ export class EmployeesItem extends BaseDirective<Employee> implements OnInit {
     super.ngOnInit();
     this.getUsers();
     this.getEnterprise();
+  }
+
+  /** Ao editar, carrega o funcionário e também a foto já cadastrada no usuário dele. */
+  public override updateFG(): void {
+    const id: string = this.activateRoute.split('/').pop();
+    this.getHttp({id}).subscribe({
+      next: r => {
+        this.data = r;
+        this.fbGroup.patchValue(r);
+        this.loadSavedFace(r.user?.id ?? r.user);
+      },
+      error: err => this.toastService.showToast(apiErrorMessage(err, 'Não foi possível carregar o registro.'), 'error')
+    });
+  }
+
+  private loadSavedFace(userId: number | null): void {
+    if (!userId) return;
+    this.userApi.getHttp({id: userId}).subscribe((user: any) => {
+      if (user?.face_images) {
+        this.capturedFaceBase64 = user.face_images;
+        this.capturedFacePreview = `data:image/jpeg;base64,${user.face_images}`;
+      }
+    });
   }
 
   private getUsers(): void {
