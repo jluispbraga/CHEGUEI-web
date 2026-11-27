@@ -9,7 +9,16 @@
 
     @for (col of columns; track col.verb) {
       <ng-container [matColumnDef]="col.verb">
-        <th mat-header-cell *matHeaderCellDef>{{ col.label }}</th>
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="column-title">
+            <span>{{ col.label }}</span>
+            <mat-checkbox [checked]="columnState(col.verb) === 'all'"
+                          [indeterminate]="columnState(col.verb) === 'some'"
+                          (change)="toggleColumn(col.verb, $event.checked)"
+                          [attr.aria-label]="'Ativar todas as permissões de ' + col.label"
+                          [title]="'Ativar todas as permissões de ' + col.label"></mat-checkbox>
+          </div>
+        </th>
         <td mat-cell *matCellDef="let row">
           @if (row.permissions[col.verb]; as id) {
             <mat-checkbox [checked]="isAssigned(id)" (change)="toggle(id, $event)"
