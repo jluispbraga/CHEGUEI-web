@@ -1,0 +1,22 @@
+
+// Colunas de ação centralizadas: o checkbox do título fica exatamente sobre os das linhas
+.mat-column-view,
+.mat-column-add,
+.mat-column-change,
+.mat-column-delete {
+  text-align: center;
+}
+
+.column-title {
+  position: relative;
+  display: flex;
+  justify-content: center;
+
+  span {
+    position: absolute;
+    right: calc(50% + 24px);
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+}

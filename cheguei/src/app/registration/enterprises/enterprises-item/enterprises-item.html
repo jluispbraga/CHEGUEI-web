@@ -1,0 +1,27 @@
+<div class="content">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Nova empresa" editTitle="Editar empresa"></app-form-header>
+      <mat-form-field appearance="fill">
+        <mat-label>Nome Fantasia</mat-label>
+        <input matInput placeholder="Nome" required formControlName="name">
+      </mat-form-field>
+      
+      <mat-form-field appearance="fill">
+        <mat-label>Razão Social</mat-label>
+        <input matInput placeholder="Razão Social" formControlName="legal_name">
+      </mat-form-field>
+      
+      <mat-form-field appearance="fill">
+        <mat-label>CNPJ</mat-label>
+        <input matInput placeholder="00.000.000/0000-00" formControlName="cnpj" inputmode="numeric"
+               maxlength="18" (input)="onCnpjInput()">
+        @if (fbGroup.get('cnpj')?.hasError('cnpj')) {
+          <mat-error>CNPJ inválido</mat-error>
+        }
+      </mat-form-field>
+
+      <app-form-actions [invalid]="!fbGroup.valid" [saving]="isSaving" (cancel)="navigateTo('/registration/enterprises')" (save)="onSubmit()"></app-form-actions>
+    </mat-card>
+  </form>
+</div>

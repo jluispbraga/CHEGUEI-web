@@ -1,0 +1,19 @@
+.locations-card {
+  margin-top: 16px;
+}
+
+.locations-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--color-primary);
+}
+
+.history {
+  margin-top: var(--spacing-md);
+
+  ul {
+    padding-left: var(--spacing-lg);
+  }
+}

@@ -1,0 +1,46 @@
+<div class="content">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Novo usuário externo" editTitle="Editar usuário externo"></app-form-header>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Nome completo</mat-label>
+        <input matInput placeholder="Nome completo" formControlName="name" required>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Usuário (login)</mat-label>
+        <input matInput placeholder="Usuário" formControlName="username" required>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>E-mail</mat-label>
+        <input matInput placeholder="E-mail" type="email" formControlName="email" required>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Senha inicial</mat-label>
+        <input matInput type="password" autocomplete="new-password" formControlName="password">
+        <mat-hint>Mínimo de 8 caracteres. Na edição, deixe em branco para manter a senha atual.</mat-hint>
+      </mat-form-field>
+
+      <mat-divider class="divider"></mat-divider>
+
+      <p class="section-label">
+        <mat-icon>business</mat-icon>
+        Associar empresa (opcional)
+      </p>
+
+      <app-autocomplete
+        [field]="'name'"
+        [reference]="'id'"
+        [placeholder]="'Empresa'"
+        [formGroup]="fbGroup"
+        [fControlName]="'enterprise'"
+        [options]="enterprises"
+      ></app-autocomplete>
+
+      <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/access_control/external-user')" (save)="onSubmit()"></app-form-actions>
+    </mat-card>
+  </form>
+</div>

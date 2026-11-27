@@ -1,0 +1,116 @@
+<div class="content">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Novo funcionário" editTitle="Editar funcionário"></app-form-header>
+
+      <!-- Campos do formulário -->
+      <app-autocomplete
+        [field]="'name'"
+        [reference]="'id'"
+        [placeholder]="'Funcionário'"
+        [formGroup]="fbGroup"
+        [fControlName]="'user'"
+        [options]="users"
+        required
+      ></app-autocomplete>
+
+      <app-autocomplete
+        [field]="'name'"
+        [reference]="'id'"
+        [placeholder]="'Empresa'"
+        [formGroup]="fbGroup"
+        [fControlName]="'enterprise'"
+        [options]="enterprises"
+        required
+      ></app-autocomplete>
+
+      <!-- Dados Profissionais -->
+      <mat-form-field appearance="fill">
+        <mat-label>CPF</mat-label>
+        <input matInput placeholder="000.000.000-00" formControlName="cpf">
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Cargo</mat-label>
+        <input matInput placeholder="Ex: Desenvolvedor" formControlName="role">
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Salário Base (R$)</mat-label>
+        <input matInput type="number" step="0.01" placeholder="Ex: 3500.00" formControlName="base_salary">
+      </mat-form-field>
+
+      <!-- Vale Transporte -->
+      <div class="vt-section" style="margin-bottom: 16px; padding: 16px; border: 1px solid #e0e0e0; border-radius: 4px;">
+        <mat-checkbox formControlName="transport_voucher" color="primary" style="margin-bottom: 16px;">
+          Optante por Vale Transporte
+        </mat-checkbox>
+
+        @if (fbGroup.get('transport_voucher')?.value) {
+          <div class="vt-fields" style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <mat-form-field appearance="fill" style="flex: 1;">
+              <mat-label>Valor Diário do VT (R$)</mat-label>
+              <input matInput type="number" step="0.01" placeholder="Ex: 15.50" formControlName="transport_voucher_daily_rate">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="flex: 1;">
+              <mat-label>Desconto (%)</mat-label>
+              <input matInput type="number" step="0.1" placeholder="Ex: 6.0" formControlName="transport_voucher_discount_percentage">
+            </mat-form-field>
+          </div>
+        }
+      </div>
+
+      <!-- Seção de captura de rosto -->
+      <div class="face-section">
+        <div class="face-section-header">
+          <mat-icon class="face-section-icon">face</mat-icon>
+          <div class="face-section-text">
+            <span class="face-section-title">Rosto do Funcionário</span>
+            <span class="face-section-sub">
+              {{ capturedFacePreview ? 'Foto capturada com sucesso' : 'Registre o rosto para identificação automática' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="face-preview-area">
+          @if (capturedFacePreview) {
+            <!-- Preview da foto capturada -->
+            <div class="face-preview-container">
+              <img
+                [src]="capturedFacePreview"
+                alt="Foto do funcionário"
+                class="face-preview-img"
+              />
+              <div class="face-preview-badge">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+            </div>
+            <div class="face-preview-actions">
+              <button mat-stroked-button type="button" class="recapture-btn" (click)="openFaceCapture()">
+                <mat-icon>replay</mat-icon>
+                Tirar Novamente
+              </button>
+              <button mat-stroked-button type="button" class="clear-btn" (click)="clearFace()">
+                <mat-icon>delete_outline</mat-icon>
+                Remover
+              </button>
+            </div>
+          } @else {
+            <!-- Placeholder para captura -->
+            <div class="face-placeholder" (click)="openFaceCapture()">
+              <div class="placeholder-icon-wrapper">
+                <mat-icon class="placeholder-icon">add_a_photo</mat-icon>
+              </div>
+              <span class="placeholder-label">Clique para capturar</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Ações do formulário -->
+      <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/registration/employees')" (save)="onSubmit()"></app-form-actions>
+
+    </mat-card>
+  </form>
+</div>

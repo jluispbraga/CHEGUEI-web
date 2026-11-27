@@ -1,0 +1,23 @@
+.layout-main {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 50%, var(--color-secondary) 100%);
+}
+
+mat-card {
+  width: min(420px, 92vw);
+  padding: var(--spacing-xl);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.error {
+  color: #a4262c;
+  margin: 0;
+}

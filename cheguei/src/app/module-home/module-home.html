@@ -1,0 +1,37 @@
+<div class="module-home">
+  <div class="module-header">
+    <h1>{{ moduleDisplayName }}</h1>
+    <p class="module-description">{{ moduleDescription }}</p>
+  </div>
+
+  <div class="module-cards">
+    @for (menu of moduleMenus; track menu.name) {
+      <mat-card class="module-card" (click)="goToMenu(menu)">
+        <div class="card-content">
+          <div class="card-icon">
+            @if (menu.name === 'Grupos') {
+              <mat-icon>groups</mat-icon>
+            } @else if (menu.name === 'Usuários') {
+              <mat-icon>person</mat-icon>
+            } @else if (menu.name === 'Empresas') {
+              <mat-icon>business</mat-icon>
+            } @else if (menu.name === 'Funcionários') {
+              <mat-icon>badge</mat-icon>
+            } @else if (menu.name === 'Jornadas') {
+              <mat-icon>route</mat-icon>
+            } @else if (menu.name === 'Registro') {
+              <mat-icon>access_time</mat-icon>
+            } @else if (menu.name === 'Espelho de Ponto') {
+              <mat-icon>description</mat-icon>
+            } @else if (menu.name === 'Faltas') {
+              <mat-icon>event_busy</mat-icon>
+            } @else {
+              <mat-icon>folder</mat-icon>
+            }
+          </div>
+          <h3>{{ menu.name }}</h3>
+        </div>
+      </mat-card>
+    }
+  </div>
+</div>

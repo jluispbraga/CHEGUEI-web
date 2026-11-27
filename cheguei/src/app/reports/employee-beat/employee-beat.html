@@ -1,0 +1,227 @@
+<div class="content">
+
+  <div class="page-header">
+    <mat-icon class="page-icon">schedule</mat-icon>
+    <div>
+      <h2 class="page-title">Espelho de Ponto</h2>
+      <p class="page-description">
+        Visualize as entradas e saídas de um funcionário por período.
+        O intervalo de almoço é calculado automaticamente conforme as regras da CLT.
+      </p>
+    </div>
+    <button mat-stroked-button class="calendar-link" (click)="navigateTo('/reports/calendar')">
+      <mat-icon>calendar_month</mat-icon>
+      Calendário e dias ponte
+    </button>
+  </div>
+
+  <mat-card class="filter-card">
+    <h3>Filtros</h3>
+    <form [formGroup]="filterForm">
+      <div class="filter-fields">
+
+        <app-autocomplete
+          [field]="'name'"
+          [reference]="'id'"
+          [placeholder]="'Funcionário *'"
+          [formGroup]="filterForm"
+          [fControlName]="'employee'"
+          [options]="employees"
+          [expand]="'user'"
+          required
+        ></app-autocomplete>
+
+        <app-report-period-filter [formGroup]="filterForm"></app-report-period-filter>
+
+        <button mat-raised-button color="primary" [disabled]="!filterForm.valid" (click)="onFilter()">
+          <mat-icon>search</mat-icon>
+          Filtrar
+        </button>
+      </div>
+    </form>
+  </mat-card>
+
+  @if (filtered) {
+    <mat-card class="table-container">
+      <div class="export-card">
+        <div>
+          <h3>Resultados</h3>
+          @if (selectedEmployeeName) {
+            <p class="employee-info">
+              <mat-icon>person</mat-icon>
+              <strong>{{ selectedEmployeeName }}</strong>
+            </p>
+          }
+        </div>
+
+        @if (dataSource && dataSource.length > 0) {
+          <div class="export-buttons">
+            <button mat-raised-button color="accent" (click)="exportToPDF()">
+              <mat-icon>picture_as_pdf</mat-icon>
+              Exportar PDF
+            </button>
+            <button mat-raised-button color="accent" (click)="exportToExcel()">
+              <mat-icon>table_chart</mat-icon>
+              Exportar Excel
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (dataSource && dataSource.length > 0) {
+        <div class="summary-cards">
+          <mat-card class="summary-card">
+            <mat-icon>login</mat-icon>
+            <div class="summary-info">
+              <span class="summary-value">{{ dataSource.length }}</span>
+              <span class="summary-label">Registros</span>
+            </div>
+          </mat-card>
+          <mat-card class="summary-card worked">
+            <mat-icon>access_time</mat-icon>
+            <div class="summary-info">
+              <span class="summary-value">{{ minutesToHHMM(totalWorkedMinutes) }}</span>
+              <span class="summary-label">Total Trabalhado</span>
+            </div>
+          </mat-card>
+          <mat-card class="summary-card lunch">
+            <mat-icon>restaurant</mat-icon>
+            <div class="summary-info">
+              <span class="summary-value">{{ minutesToHHMM(totalLunchMinutes) }}</span>
+              <span class="summary-label">Total Almoço (CLT)</span>
+            </div>
+          </mat-card>
+        </div>
+      }
+
+      <div class="results-search">
+        <app-list-search placeholder="Buscar nos resultados por data (dd/mm ou dd/mm/aaaa)" (search)="applySearch($event)"></app-list-search>
+      </div>
+
+      <app-load-error [message]="loadError()"></app-load-error>
+      <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+
+        <ng-container matColumnDef="employee">
+          <th mat-header-cell *matHeaderCellDef>Funcionário</th>
+          <td mat-cell *matCellDef="let element">
+            {{ element?.employee?.user?.name || element.employee_name || 'N/A' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Data</th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.date ? (element.date | date:'dd/MM/yyyy') : '-' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="check_in">
+          <th mat-header-cell *matHeaderCellDef>Entrada</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="time-chip entry">{{ element.check_in | timeFormat }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="lunch_start">
+          <th mat-header-cell *matHeaderCellDef>Saída Almoço</th>
+          <td mat-cell *matCellDef="let element">
+            @if (element.lunch_start) {
+              <span class="time-chip lunch-out">{{ element.lunch_start | timeFormat }}</span>
+            } @else {
+              <span class="time-chip-empty">-</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="lunch_end">
+          <th mat-header-cell *matHeaderCellDef>Retorno Almoço</th>
+          <td mat-cell *matCellDef="let element">
+            @if (element.lunch_end) {
+              <span class="time-chip lunch-in">{{ element.lunch_end | timeFormat }}</span>
+            } @else {
+              <span class="time-chip-empty">-</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="check_out">
+          <th mat-header-cell *matHeaderCellDef>Saída</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="time-chip exit">{{ element.check_out | timeFormat }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="lunch_break">
+          <th mat-header-cell *matHeaderCellDef>
+            Almoço (CLT)
+            <mat-icon [matTooltip]="'>6h → 60min | 4-6h → 15min | ≤4h → N/A'" class="info-icon">info_outline</mat-icon>
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <span class="lunch-chip">{{ lunchLabel(element) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="worked_minutes">
+          <th mat-header-cell *matHeaderCellDef>Trabalhado</th>
+          <td mat-cell *matCellDef="let element">
+            <strong>{{ element.worked_minutes != null ? minutesToHHMM(element.worked_minutes) : '-' }}</strong>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="location">
+          <th mat-header-cell *matHeaderCellDef>Local</th>
+          <td mat-cell *matCellDef="let element">
+            @if (hasLocations(element)) {
+              <button mat-icon-button class="btn-text location-btn" (click)="openLocations(element)"
+                      matTooltip="Ver no mapa onde o ponto foi batido" aria-label="Ver locais das marcações">
+                <mat-icon>location_on</mat-icon>
+              </button>
+            } @else {
+              <span class="time-chip-empty" matTooltip="Batida sem localização (terminal, lançamento manual ou GPS negado)">-</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="absence">
+          <th mat-header-cell *matHeaderCellDef>Falta</th>
+          <td mat-cell *matCellDef="let element">
+            <span [class]="element.absence ? 'absence-yes' : 'absence-no'">
+              {{ element.absence ? 'Sim' : 'Não' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        @if (dataSource && dataSource.length === 0) {
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+              <mat-icon>inbox</mat-icon>
+              <span>Nenhum registro encontrado para o período selecionado.</span>
+            </td>
+          </tr>
+        }
+      </table>
+
+      @if (dataSource && dataSource.length > 0) {
+        <mat-paginator
+          [length]="data?.count || 0"
+          [pageSize]="10"
+          [pageSizeOptions]="[5, 10, 25, 100]"
+          (page)="pageChanged($event)"
+          aria-label="Páginas">
+        </mat-paginator>
+      }
+    </mat-card>
+  }
+
+  @if (!filtered) {
+    <div class="empty-state">
+      <mat-icon>manage_search</mat-icon>
+      <h3>Selecione um funcionário</h3>
+      <p>Escolha um funcionário e clique em Filtrar para visualizar o espelho de ponto.</p>
+    </div>
+  }
+
+</div>

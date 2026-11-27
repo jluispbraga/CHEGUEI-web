@@ -1,0 +1,90 @@
+.module-home {
+  padding: var(--spacing-2xl);
+  max-width: 1400px;
+  margin: 0 auto;
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.module-header {
+  text-align: center;
+  margin-bottom: var(--spacing-2xl);
+
+  h1 {
+    font-size: var(--font-size-3xl);
+    color: var(--color-light-blue);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .module-description {
+    font-size: var(--font-size-lg);
+    color: var(--color-whiteish);
+    font-weight: var(--font-weight-normal);
+  }
+}
+
+.module-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--spacing-xl);
+  margin-top: var(--spacing-2xl);
+}
+
+.module-card {
+  cursor: pointer;
+  transition: all var(--transition-default);
+  border: 2px solid var(--color-border);
+  background: var(--color-background);
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--color-primary);
+    background: linear-gradient(135deg, var(--color-background) 0%, var(--color-light-blue) 100%);
+  }
+
+  .card-content {
+    text-align: center;
+    padding: var(--spacing-lg);
+    width: 100%;
+
+    .card-icon {
+      margin-bottom: var(--spacing-md);
+
+      mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+        color: var(--color-primary);
+        transition: all var(--transition-default);
+      }
+    }
+
+    h3 {
+      font-size: var(--font-size-xl);
+      color: var(--color-secondary);
+      font-weight: var(--font-weight-semibold);
+      margin: 0;
+    }
+  }
+
+  &:hover .card-icon mat-icon {
+    transform: scale(1.1);
+    color: var(--color-primary-dark);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

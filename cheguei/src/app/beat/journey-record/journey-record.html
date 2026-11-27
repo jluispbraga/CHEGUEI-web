@@ -1,0 +1,93 @@
+<div class="content">
+  <app-list-toolbar
+    placeholder="Buscar por No., funcionário, empresa ou data"
+    createLabel="Novo registro"
+    [showInactive]="showInactive()"
+    [canToggleInactive]="isAdmin"
+    (search)="applySearch($event)"
+    (create)="navigateTo('/beat/journey-record/new')"
+    (toggleInactive)="toggleShowInactive()"></app-list-toolbar>
+
+  <mat-card class="table-container">
+    <app-load-error [message]="loadError()"></app-load-error>
+    <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+      <ng-container matColumnDef="employee">
+        <th mat-header-cell *matHeaderCellDef> Funcionário</th>
+        <td mat-cell *matCellDef="let element"> {{ element.employee?.user?.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef> Data</th>
+        <td mat-cell *matCellDef="let element"> {{ element.date }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="check_in">
+        <th mat-header-cell *matHeaderCellDef> Entrada</th>
+        <td mat-cell *matCellDef="let element"> {{ element.check_in }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="check_out">
+        <th mat-header-cell *matHeaderCellDef> Saída</th>
+        <td mat-cell *matCellDef="let element"> {{ element.check_out }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef> Status</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="status-badge" [class.active]="element.is_active" [class.inactive]="!element.is_active">
+            {{ element.is_active ? 'Ativo' : 'Inativo' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions" stickyEnd>
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let element">
+          <div class="edit-btn">
+            <button mat-menu-item (click)="navigateTo(`/beat/journey-record/${element.id}`)">
+              <mat-icon>edit</mat-icon>
+              Editar
+            </button>
+
+            @if (hasLocations(element)) {
+              <button mat-menu-item (click)="openLocations(element)">
+                <mat-icon>location_on</mat-icon>
+                Ver locais
+              </button>
+            }
+
+            @if (element.is_active) {
+              <button mat-menu-item (click)="onToggleActive(element)" class="delete-btn">
+                <mat-icon>block</mat-icon>
+                Desativar
+              </button>
+            } @else if (isAdmin) {
+              <button mat-menu-item (click)="onToggleActive(element)" class="activate-btn">
+                <mat-icon>check_circle</mat-icon>
+                Reativar
+              </button>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          [class.row-inactive]="!row.is_active"
+          (dblclick)="navigateTo(`/beat/journey-record/${row.id}`)"></tr>
+
+      @if (dataSource) {
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cel p-4" colspan="6">Nenhum registro encontrado</td>
+        </tr>
+      }
+    </table>
+    <mat-paginator [length]="data?.count || 0"
+                   [pageSize]="10"
+                   [pageSizeOptions]="[5, 10, 25, 100]"
+                   (page)="pageChanged($event)"
+                   aria-label="Selecionar página">
+    </mat-paginator>
+
+  </mat-card>
+</div>

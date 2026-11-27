@@ -1,0 +1,777 @@
+@forward "shared/styles/variables";
+
+:root {
+  // Cores principais
+  --color-primary: #056793;
+  --color-primary-dark: #034a6b;
+  --color-primary-light: #0a8bc4;
+  --color-secondary: #001b28;
+  --color-secondary-light: #002d42;
+  --color-accent: #2BA7DF;
+  --color-accent-light: #5bc5f0;
+
+  // Cores de apoio
+  --color-light-blue: #D2E8FE;
+  --color-whiteish: #FDFEFA;
+  --color-olive: #779341;
+
+  // Cores de status
+  --color-success: #10b981;
+  --color-success-light: #d1fae5;
+  --color-error: #ef4444;
+  --color-error-light: #fee2e2;
+  --color-warning: #f59e0b;
+  --color-warning-light: #fef3c7;
+  --color-info: #3b82f6;
+  --color-info-light: #dbeafe;
+
+  // Cores neutras
+  --color-background: #FFFFFF;
+  --color-background-light: #F8FAFC;
+  --color-muted: #64748b;
+  --color-muted-light: #94a3b8;
+  --color-border: #e2e8f0;
+  --color-border-dark: #cbd5e1;
+
+  // Tipografia
+  --font-family-base: 'Montserrat', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  // Espaçamento
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+
+  // Bordas e raios
+  --border-radius-sm: 4px;
+  --border-radius: 8px;
+  --border-radius-md: 12px;
+  --border-radius-lg: 16px;
+  --border-radius-xl: 24px;
+  --border-radius-full: 9999px;
+
+  // Sombras
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+  // Transições
+  --transition-fast: 150ms ease-in-out;
+  --transition-default: 300ms ease-in-out;
+  --transition-slow: 500ms ease-in-out;
+
+  // Z-index
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-normal);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 30%, var(--color-secondary) 100%);
+  background-attachment: fixed;
+  color: var(--color-secondary);
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  position: relative;
+  overflow-x: hidden;
+
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: moveBackground 30s linear infinite;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  @keyframes moveBackground {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(60px, 60px); }
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--color-secondary);
+  margin-bottom: var(--spacing-md);
+}
+
+h1 {
+  font-size: var(--font-size-3xl);
+  color: var(--color-primary);
+}
+
+h2 {
+  font-size: var(--font-size-2xl);
+}
+
+h3 {
+  font-size: var(--font-size-xl);
+}
+
+.form-wrapper {
+  background-color: var(--color-background);
+  border-radius: var(--border-radius);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+  max-width: 400px;
+}
+
+mat-form-field {
+  width: 100%;
+  padding: 0 var(--spacing-sm);
+
+  .mat-mdc-text-field-wrapper {
+    background-color: var(--color-background-light) !important;
+    border-radius: var(--border-radius) !important;
+    transition: all var(--transition-default) !important;
+  }
+
+  .mat-mdc-text-field-wrapper:hover {
+    background-color: var(--color-background) !important;
+    box-shadow: var(--shadow-sm) !important;
+  }
+
+  .mat-mdc-form-field-focus-overlay {
+    background-color: transparent !important;
+  }
+}
+
+input {
+  width: 100%;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+}
+
+input::placeholder {
+  color: var(--color-muted);
+}
+
+button:not(.mdc-switch) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--spacing-sm) !important;
+  background-color: var(--color-primary) !important;
+  color: var(--color-background) !important;
+  padding: var(--spacing-sm) var(--spacing-lg) !important;
+  border: none !important;
+  border-radius: var(--border-radius) !important;
+  font-size: var(--font-size-base) !important;
+  font-weight: var(--font-weight-medium) !important;
+  cursor: pointer !important;
+  transition: all var(--transition-default) !important;
+  box-shadow: var(--shadow-sm) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+// Ação secundária (ex.: Cancelar) como botão de texto, abaixo do Salvar na hierarquia visual.
+button.btn-text:not(.mdc-switch),
+button.btn-text:not(.mdc-switch):hover {
+  background-color: transparent !important;
+  color: var(--color-primary) !important;
+}
+
+button:not(.mdc-switch)::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+button:not(.mdc-switch):hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+button[matIconButton] {
+  display: flex !important;
+  flex-direction: row !important;
+  background-color: var(--color-secondary) !important;
+  color: var(--color-light-blue) !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-radius: var(--border-radius) !important;
+  font-size: 1rem !important;
+  cursor: pointer !important;
+  width: unset !important;
+  transition: background-color var(--transition-default) !important;
+  align-items: center !important;
+}
+
+button[mat-menu-item] {
+  display: flex !important;
+  flex-direction: row !important;
+  background-color: unset !important;
+  color: var(--color-accent) !important;
+  padding: 0 10px !important;
+  border-radius: unset !important;
+  font-size: 1rem !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  transition: background-color var(--transition-default) !important;
+  align-items: center !important;
+}
+
+button[mat-menu-item]:hover {
+  display: flex !important;
+  flex-direction: row !important;
+  background-color: var(--color-light-blue) !important;
+  color: var(--color-primary) !important;
+  border-radius: unset !important;
+}
+
+button:hover {
+  background-color: var(--color-primary-dark) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+button:active {
+  transform: translateY(0) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+button[color="primary"] {
+  background-color: var(--color-primary) !important;
+}
+
+button[color="primary"]:hover {
+  background-color: var(--color-primary-dark) !important;
+}
+
+button[color="accent"] {
+  background-color: var(--color-accent) !important;
+}
+
+button[color="accent"]:hover {
+  background-color: var(--color-accent-light) !important;
+}
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.text-muted {
+  color: var(--color-muted);
+}
+
+.bg-white {
+  background-color: var(--color-background);
+}
+
+.bg-success {
+  background-color: var(--color-success);
+}
+
+button:disabled {
+  background-color: #cccccc;
+  color: #666666;
+  cursor: not-allowed;
+  opacity: 0.7;
+  border: 1px solid #aaa;
+}
+
+.back-btn {
+  font-size: 20px;
+  background: rgba(255, 255, 255, 0.39);
+  color: #056793;
+}
+
+.back-btn:hover {
+  background: rgba(12, 180, 255, 0.27);
+}
+
+.fav-logo {
+  padding-bottom: 40px;
+}
+
+.mat-mdc-dialog-surface, .mdc-dialog__surface {
+  border-radius: 45px !important;
+}
+
+ mat-divider{
+   border: 1px solid var(--color-muted);
+ }
+
+.mat-toolbar {
+  background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-light) 100%) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  z-index: var(--z-sticky) !important;
+  box-shadow: var(--shadow-md) !important;
+  padding: var(--spacing-md) var(--spacing-xl) !important;
+  position: sticky !important;
+  top: 0 !important;
+}
+
+
+mat-card {
+  background: var(--color-background) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--border-radius-md) !important;
+  box-shadow: var(--shadow-md) !important;
+  transition: all var(--transition-default) !important;
+  overflow: hidden !important;
+}
+
+// Cards com tabelas, formulários ou filtros NÃO devem ter hover
+mat-card.table-container,
+mat-card.filter-card,
+mat-card.fields,
+mat-card.export-card {
+  cursor: default !important;
+  
+  &:hover {
+    box-shadow: var(--shadow-md) !important;
+    transform: none !important;
+  }
+}
+
+// Cards que contêm tabelas ou formulários (usando :has quando suportado)
+@supports selector(:has(*)) {
+  mat-card:has(table),
+  mat-card:has(form),
+  mat-card:has(.table-container) {
+    cursor: default !important;
+    
+    &:hover {
+      box-shadow: var(--shadow-md) !important;
+      transform: none !important;
+    }
+  }
+}
+
+// Apenas cards clicáveis (com classe específica) devem ter hover
+mat-card.module-card {
+  cursor: pointer;
+  
+  &:hover {
+    box-shadow: var(--shadow-lg) !important;
+    transform: translateY(-2px);
+  }
+}
+
+.table-container {
+  background: var(--color-background) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--border-radius-md) !important;
+  box-shadow: var(--shadow-md) !important;
+  // Rolagem horizontal em telas estreitas (antes as colunas eram cortadas).
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-xl) !important;
+  width: 100%;
+  gap: var(--spacing-lg);
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+
+  mat-card {
+    padding: var(--spacing-xl) !important;
+    animation: fadeInUp 0.4s ease-out;
+    background: var(--color-background) !important;
+  }
+
+  .fields {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap !important;
+    gap: var(--spacing-lg);
+
+    mat-form-field, app-autocomplete {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .options {
+      gap: var(--spacing-md);
+      display: flex;
+      width: 100% !important;
+      justify-content: flex-end !important;
+      margin-top: var(--spacing-md);
+
+      button {
+        min-width: 150px !important;
+        width: auto !important;
+      }
+    }
+  }
+
+  .options {
+    align-self: flex-end !important;
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: center;
+
+    button:not(.mdc-switch) {
+      min-width: 150px !important;
+      width: auto !important;
+    }
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.not-found{
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  padding: 10px;
+}
+
+.edit-btn {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--spacing-sm);
+
+  button {
+    width: auto !important;
+    min-width: auto !important;
+    padding: var(--spacing-xs) var(--spacing-md) !important;
+    background-color: transparent !important;
+    color: var(--color-primary) !important;
+    box-shadow: none !important;
+  }
+
+  button:hover {
+    background-color: var(--color-primary-light) !important;
+    color: var(--color-background) !important;
+    transform: none !important;
+  }
+}
+
+.delete-btn {
+  color: var(--color-error) !important;
+
+  mat-icon {
+    color: var(--color-error) !important;
+  }
+
+  &:hover {
+    background-color: var(--color-error-light) !important;
+  }
+}
+
+.activate-btn {
+  color: var(--color-success) !important;
+  mat-icon { color: var(--color-success) !important; }
+  &:hover { background-color: var(--color-success-light) !important; }
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: var(--border-radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.active {
+    background-color: var(--color-success-light);
+    color: var(--color-success);
+  }
+
+  // Slate-600 sobre slate-200: contraste ≥ 4.5:1 (WCAG AA) para texto pequeno.
+  &.inactive {
+    background-color: var(--color-border);
+    color: #475569;
+  }
+}
+
+// A inatividade é sinalizada pelo badge e por um fundo levemente acinzentado;
+// o texto e os botões da linha mantêm o contraste normal.
+.row-inactive {
+  background-color: var(--color-background-light) !important;
+}
+
+.active-filter {
+  background-color: var(--color-primary-light) !important;
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.left-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: center;
+}
+
+// Melhorias nas tabelas
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    color: var(--color-secondary) !important;
+    font-weight: var(--font-weight-semibold) !important;
+    padding: var(--spacing-md) !important;
+    text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  td {
+    padding: var(--spacing-md) !important;
+    border-bottom: 1px solid var(--color-border);
+    transition: background-color var(--transition-fast);
+  }
+
+  tr:hover td {
+    background-color: var(--color-background-light);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+// Melhorias no paginador
+.mat-mdc-paginator {
+  background-color: var(--color-background-light) !important;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--border-radius-md) var(--border-radius-md);
+  padding: var(--spacing-md) var(--spacing-lg) !important;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+
+  // Container principal
+  .mat-mdc-paginator-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+  }
+
+  // Texto de informações
+  .mat-mdc-paginator-range-label {
+    color: var(--color-muted) !important;
+    font-size: var(--font-size-sm) !important;
+    font-weight: var(--font-weight-medium) !important;
+    margin: 0 var(--spacing-md) !important;
+    order: 2;
+  }
+
+  // Botões de navegação
+  .mat-mdc-paginator-navigation {
+    display: flex;
+    gap: var(--spacing-xs);
+    order: 3;
+  }
+
+  .mat-mdc-icon-button {
+    width: 40px !important;
+    height: 40px !important;
+    color: var(--color-primary) !important;
+    background-color: transparent !important;
+    border-radius: var(--border-radius) !important;
+    transition: all var(--transition-default) !important;
+    border: 1px solid transparent !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-primary) !important;
+      color: var(--color-background) !important;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    &:disabled {
+      color: var(--color-muted-light) !important;
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .mat-mdc-paginator-icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  // Seletor de itens por página
+  .mat-mdc-paginator-page-size {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    order: 1;
+
+    .mat-mdc-paginator-page-size-label {
+      color: var(--color-muted) !important;
+      font-size: var(--font-size-sm) !important;
+      font-weight: var(--font-weight-medium) !important;
+      margin-right: var(--spacing-sm) !important;
+    }
+
+    .mat-mdc-form-field {
+      width: auto !important;
+      min-width: 80px;
+
+      .mat-mdc-text-field-wrapper {
+        background-color: var(--color-background) !important;
+        border: 1px solid var(--color-border) !important;
+        border-radius: var(--border-radius) !important;
+        padding: 0 var(--spacing-sm) !important;
+        transition: all var(--transition-default) !important;
+      }
+
+      .mat-mdc-text-field-wrapper:hover {
+        border-color: var(--color-primary) !important;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .mat-mdc-select-value-text {
+        color: var(--color-secondary) !important;
+        font-size: var(--font-size-sm) !important;
+        font-weight: var(--font-weight-medium) !important;
+      }
+    }
+  }
+
+  // Responsividade
+  @media (max-width: 768px) {
+    .mat-mdc-paginator-container {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .mat-mdc-paginator-page-size,
+    .mat-mdc-paginator-range-label,
+    .mat-mdc-paginator-navigation {
+      order: unset;
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+// Layout mobile (≤ 768px): menos respiro lateral e cabeçalho de listagem quebrando linha
+@media (max-width: 768px) {
+  .content {
+    padding: var(--spacing-md) !important;
+
+    mat-card {
+      padding: var(--spacing-md) !important;
+    }
+  }
+
+  .left-actions {
+    flex-wrap: wrap;
+  }
+
+  // Colunas rolam na horizontal em vez de espremer o texto
+  .table-container table {
+    min-width: 600px;
+  }
+
+  // Ações só com ícone (o texto continua no DOM como nome acessível)
+  .mat-column-actions .edit-btn button {
+    font-size: 0 !important;
+    padding: var(--spacing-sm) !important;
+    min-width: 0 !important;
+    gap: 0 !important;
+  }
+}
+
+// Coluna de ações fixa (stickyEnd) com fundo sólido para não sobrepor as demais
+td.mat-column-actions.mat-mdc-table-sticky,
+th.mat-column-actions.mat-mdc-table-sticky {
+  background-color: var(--color-background) !important;
+}
+
+// Toasts (MatSnackBar via ToastService): cores com contraste >= 4.5:1 com texto branco (WCAG AA)
+.mat-mdc-snack-bar-container.toast {
+  --mat-snack-bar-container-color: #1f2937;
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+
+  &.toast-success { --mat-snack-bar-container-color: #1b7f3b; }
+  &.toast-error { --mat-snack-bar-container-color: #b91c1c; }
+  &.toast-warning { --mat-snack-bar-container-color: #b45309; }
+
+  // O estilo global de <button> pinta todos os botões de azul; a ação "Fechar" é um botão de texto.
+  button {
+    background-color: transparent !important;
+    color: var(--mat-snack-bar-button-color) !important;
+  }
+}

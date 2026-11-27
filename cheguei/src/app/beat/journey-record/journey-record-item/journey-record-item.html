@@ -1,0 +1,73 @@
+<div class="content">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Novo registro de ponto" editTitle="Editar registro de ponto"></app-form-header>
+      <app-autocomplete
+        [field]="'name'"
+        [reference]="'id'"
+        [placeholder]="'Jornada'"
+        [formGroup]="fbGroup"
+        [fControlName]="'journey'"
+        [options]="journeys"
+        required
+        [expand]="'employee.user'"
+      ></app-autocomplete>
+      <mat-form-field appearance="fill">
+        <mat-label>Data</mat-label>
+        <input matInput [matDatepicker]="datePicker" required formControlName="date" [max]="today" placeholder="dd/mm/aaaa">
+        <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        @if (fbGroup.get('date')?.hasError('matDatepickerParse')) {
+          <mat-error>Data inválida (use dd/mm/aaaa)</mat-error>
+        } @else if (fbGroup.get('date')?.hasError('matDatepickerMax')) {
+          <mat-error>A data não pode ser futura</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Horário de entrada</mat-label>
+        <input matInput type="time" required formControlName="check_in">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Saída para almoço</mat-label>
+        <input matInput type="time" formControlName="lunch_start">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Retorno do almoço</mat-label>
+        <input matInput type="time" formControlName="lunch_end">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Horário de saída</mat-label>
+        <input matInput type="time" formControlName="check_out">
+      </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Justificativa do ajuste</mat-label>
+        <textarea matInput rows="3" required minlength="5" formControlName="justification"
+                  placeholder="Explique por que o registro está sendo lançado ou alterado"></textarea>
+        @if (fbGroup.get('justification')?.hasError('minlength')) {
+          <mat-error>Informe ao menos 5 caracteres</mat-error>
+        }
+      </mat-form-field>
+      @if (!isNew && history().length) {
+        <section class="history" aria-label="Histórico de ajustes">
+          <h3>Histórico de ajustes</h3>
+          <ul>
+            @for (h of history(); track h.id) {
+              <li><strong>{{ h.created_at | date:'dd/MM/yyyy HH:mm' }}</strong> · {{ h.author || 'Sistema' }}: {{ h.justification }}</li>
+            }
+          </ul>
+        </section>
+      }
+      <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/beat/journey-record')" (save)="onSubmit()"></app-form-actions>
+    </mat-card>
+  </form>
+
+  @if (!isNew && data) {
+    <mat-card class="fields locations-card">
+      <h3 class="locations-title">
+        <mat-icon>location_on</mat-icon>
+        Onde o ponto foi batido
+      </h3>
+      <app-punch-map [record]="data"></app-punch-map>
+    </mat-card>
+  }
+</div>

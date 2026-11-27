@@ -1,0 +1,17 @@
+<div class="content">
+  <form [formGroup]="fbGroup">
+    <mat-card class="fields">
+      <app-form-header [isNew]="isNew" newTitle="Novo grupo" editTitle="Editar grupo"></app-form-header>
+      <mat-form-field appearance="fill">
+        <mat-label>Nome</mat-label>
+        <input matInput placeholder="Nome" required formControlName="name">
+      </mat-form-field>
+
+      <app-form-actions [invalid]="!fbGroup.valid" (cancel)="navigateTo('/access_control/group/')" (save)="onSubmit()"></app-form-actions>
+    </mat-card>
+  </form>
+
+  @if (data?.id) {
+    <app-permission [group]="data"></app-permission>
+  }
+</div>

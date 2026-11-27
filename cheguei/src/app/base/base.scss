@@ -1,0 +1,184 @@
+.app-wrapper {
+  // Altura fixa da janela: só o conteúdo rola; toolbar e menu lateral ficam parados.
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+.content-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.navigations {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+
+  .back-button {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: var(--color-light-blue) !important;
+    border-radius: var(--border-radius) !important;
+    transition: all var(--transition-default) !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    margin-right: var(--spacing-sm);
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.2) !important;
+      color: var(--color-background) !important;
+      transform: translateX(-2px) !important;
+    }
+  }
+
+  button {
+    background-color: transparent !important;
+    color: var(--color-light-blue) !important;
+    padding: var(--spacing-sm) var(--spacing-md) !important;
+    border-radius: var(--border-radius) !important;
+    transition: all var(--transition-default) !important;
+    box-shadow: none !important;
+    font-weight: var(--font-weight-medium) !important;
+  }
+
+  button:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: var(--color-background) !important;
+    transform: translateY(-2px) !important;
+  }
+}
+
+.user-class {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-md);
+
+  strong {
+    color: var(--color-whiteish) !important;
+    font-weight: var(--font-weight-semibold) !important;
+    font-size: var(--font-size-base) !important;
+  }
+
+  .logout {
+    width: auto !important;
+    min-width: auto !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: var(--color-whiteish) !important;
+    padding: var(--spacing-sm) var(--spacing-md) !important;
+    border-radius: var(--border-radius) !important;
+    transition: all var(--transition-default) !important;
+  }
+
+  .logout:hover {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    transform: translateY(-2px) !important;
+  }
+}
+
+mat-toolbar {
+  display: flex !important;
+  flex-direction: row !important;
+}
+
+.modules {
+  background-color: var(--color-background) !important;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) !important;
+  border-radius: var(--border-radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+  min-width: 200px;
+
+  button {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    background-color: transparent !important;
+    color: var(--color-secondary) !important;
+    padding: var(--spacing-sm) var(--spacing-md) !important;
+    border-radius: var(--border-radius) !important;
+    transition: all var(--transition-fast) !important;
+  }
+
+  button:hover {
+    background-color: var(--color-light-blue) !important;
+    color: var(--color-primary) !important;
+    transform: translateX(4px) !important;
+  }
+}
+
+.current-module {
+  color: var(--color-whiteish);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+}
+
+.menu-button,
+.user-class .logout[mat-icon-button] {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+}
+
+mat-sidenav-container {
+  background: transparent;
+}
+
+.side-nav {
+  width: 240px;
+  padding: var(--spacing-md);
+  background-color: var(--color-background) !important;
+  box-shadow: var(--shadow-xl);
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  .nav-user {
+    margin: 0 0 var(--spacing-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-secondary);
+  }
+
+  .nav-module {
+    margin: var(--spacing-md) 0 var(--spacing-xs);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  button {
+    justify-content: flex-start !important;
+    background-color: transparent !important;
+    color: var(--color-secondary) !important;
+  }
+
+  button.active {
+    background-color: var(--color-light-blue) !important;
+    color: var(--color-primary) !important;
+    font-weight: var(--font-weight-semibold) !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .side-nav {
+    border-right: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: none;
+  }
+}

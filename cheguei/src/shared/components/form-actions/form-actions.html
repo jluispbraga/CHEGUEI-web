@@ -1,0 +1,6 @@
+<div class="form-actions">
+  <button mat-button type="button" class="btn-text" (click)="cancel.emit()">Cancelar</button>
+  <button mat-flat-button color="primary" type="submit"
+          [disabled]="invalid() || saving()"
+          (click)="save.emit()">{{ saving() ? 'Salvando...' : 'Salvar' }}</button>
+</div>

@@ -1,0 +1,26 @@
+@if (points.length) {
+  <div class="punch-map">
+    <div #mapEl class="map" role="img" aria-label="Mapa com os locais das marcações"></div>
+    <ol class="punch-list">
+      @for (point of points; track point.label; let i = $index) {
+        <li>
+          <span class="badge" [style.background]="point.color">{{ i + 1 }}</span>
+          <span class="label">{{ point.label }}</span>
+          <strong class="time">{{ point.time }}</strong>
+          @if (point.location.accuracy) {
+            <span class="accuracy" matTooltip="Precisão informada pelo GPS do aparelho">±{{ point.location.accuracy | number:'1.0-0' }} m</span>
+          }
+          <a mat-button class="open-maps" [href]="point.url" target="_blank" rel="noopener">
+            <mat-icon>open_in_new</mat-icon>
+            Abrir no mapa
+          </a>
+        </li>
+      }
+    </ol>
+  </div>
+} @else {
+  <p class="no-location">
+    <mat-icon>location_off</mat-icon>
+    Nenhuma marcação deste registro tem local. Só batidas feitas pelo app, com o GPS permitido, registram onde o ponto foi batido.
+  </p>
+}

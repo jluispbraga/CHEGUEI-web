@@ -1,0 +1,182 @@
+/* ── Seção de rosto ───────────────────────────────────────── */
+.face-section {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+  background: var(--color-background-light);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  transition: border-color var(--transition-default);
+
+  &:hover {
+    border-color: var(--color-primary-light);
+  }
+}
+
+.face-section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+
+  .face-section-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    color: var(--color-primary);
+  }
+
+  .face-section-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .face-section-title {
+      font-weight: var(--font-weight-semibold);
+      font-size: var(--font-size-base);
+      color: var(--color-secondary);
+    }
+
+    .face-section-sub {
+      font-size: var(--font-size-sm);
+      color: var(--color-muted);
+    }
+  }
+}
+
+.face-preview-area {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  flex-wrap: wrap;
+}
+
+/* ── Placeholder (sem foto) ──────────────────────────────── */
+.face-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  border: 2px dashed var(--color-border-dark);
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  transition: all var(--transition-default);
+  gap: var(--spacing-sm);
+  background: white;
+
+  &:hover {
+    border-color: var(--color-primary);
+    background: var(--color-light-blue);
+
+    .placeholder-icon {
+      color: var(--color-primary);
+      transform: scale(1.15);
+    }
+
+    .placeholder-label {
+      color: var(--color-primary);
+    }
+  }
+
+  .placeholder-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .placeholder-icon {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+    color: var(--color-muted-light);
+    transition: all var(--transition-default);
+  }
+
+  .placeholder-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-muted);
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+    transition: color var(--transition-default);
+  }
+}
+
+/* ── Container da foto capturada ─────────────────────────── */
+.face-preview-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+
+  .face-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scaleX(-1); /* Espelhar preview da foto capturada */
+  }
+
+  .face-preview-badge {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    background: var(--color-success);
+    border-radius: var(--border-radius-full);
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      color: white;
+    }
+  }
+}
+
+/* ── Ações da foto ───────────────────────────────────────── */
+.face-preview-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+
+  button {
+    font-size: var(--font-size-sm) !important;
+    min-width: unset !important;
+    padding: var(--spacing-xs) var(--spacing-md) !important;
+    height: 36px !important;
+    box-shadow: none !important;
+  }
+
+  .recapture-btn {
+    background: transparent !important;
+    color: var(--color-primary) !important;
+    border: 1px solid var(--color-primary) !important;
+
+    &:hover {
+      background: var(--color-light-blue) !important;
+      transform: none !important;
+    }
+  }
+
+  .clear-btn {
+    background: transparent !important;
+    color: var(--color-error) !important;
+    border: 1px solid var(--color-error) !important;
+
+    &:hover {
+      background: var(--color-error-light) !important;
+      transform: none !important;
+    }
+  }
+}

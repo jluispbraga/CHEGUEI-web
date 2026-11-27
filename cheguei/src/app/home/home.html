@@ -1,0 +1,40 @@
+<div class="welcome">
+  <div class="welcome-header">
+    <h2><strong>Bem-vindo ao Cheguei!</strong></h2>
+    <span>Um sistema de ponto integrado.</span>
+  </div>
+  
+  @if (summary(); as s) {
+    <section class="today" aria-label="Resumo do dia">
+      <h3>Hoje{{ s.working_day ? '' : ' (sem expediente)' }}</h3>
+      <div class="today-grid">
+        <mat-card class="today-card"><strong>{{ s.present }}</strong><span>Presentes</span></mat-card>
+        <mat-card class="today-card"><strong>{{ s.absent }}</strong><span>Ausentes</span></mat-card>
+        <mat-card class="today-card"><strong>{{ s.pending_checkout }}</strong><span>Sem saída</span></mat-card>
+        <mat-card class="today-card"><strong>{{ s.beats }}</strong><span>Batidas</span></mat-card>
+      </div>
+    </section>
+  }
+
+  <div class="modules-grid">
+    @for (module_menu of MODULES_MENUS; track module_menu){
+      <mat-card class="module-card" (click)="goToModule(module_menu.module)">
+        <div class="card-content">
+          <div class="card-icon">
+            @if (module_menu.module === 'CONTROLE_ACESSO') {
+              <mat-icon>lock</mat-icon>
+            } @else if (module_menu.module === 'CADASTROS') {
+              <mat-icon>folder</mat-icon>
+            } @else if (module_menu.module === 'PONTO') {
+              <mat-icon>access_time</mat-icon>
+            } @else if (module_menu.module === 'RELATORIOS') {
+              <mat-icon>assessment</mat-icon>
+            }
+          </div>
+          <h3>{{ getDisplayName(module_menu.module) }}</h3>
+          <p>{{ getDescription(module_menu.module) }}</p>
+        </div>
+      </mat-card>
+    }
+  </div>
+</div>

@@ -1,0 +1,69 @@
+.punch-map {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.map {
+  height: 320px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-light-blue);
+}
+
+.punch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    color: var(--color-secondary);
+  }
+
+  .label { flex: 1; }
+  .accuracy { color: var(--color-text-secondary); font-size: 12px; }
+  .open-maps { margin-left: 4px; }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.no-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+// O ícone do alfinete é criado pelo Leaflet fora do template: estilo global.
+:host ::ng-deep .punch-pin span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  border: 2px solid white;
+
+  // mantém o número em pé dentro do alfinete girado
+  b { transform: rotate(45deg); }
+}
