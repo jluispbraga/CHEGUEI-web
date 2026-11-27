@@ -78,6 +78,33 @@ export class Holidays extends BaseDirective<Holiday> implements OnInit {
     });
   }
 
+  /** Apaga de vez do banco, depois de confirmar mostrando a descrição e a data do registro. */
+  public onDelete(holiday: Holiday): void {
+    const date = new Date(`${holiday.date}T00:00:00`).toLocaleDateString('pt-BR');
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      data: {
+        title: `Apagar ${this.kindLabels[holiday.kind].toLowerCase()}`,
+        message: `Deseja realmente apagar "${holiday.name}" (${date})? O registro será removido do banco e essa ação não pode ser desfeita.`,
+        confirmText: 'Apagar',
+        cancelText: 'Cancelar',
+        color: 'warn'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result && holiday.id) {
+        this.service.deleteHttp(holiday.id, {id: holiday.id}).subscribe({
+          next: () => {
+            this.toastService.showToast('Registro apagado com sucesso.', 'success');
+            this.reload();
+          },
+          error: () => this.toastService.showToast('Erro ao apagar. Verifique se você tem permissão.', 'error')
+        });
+      }
+    });
+  }
+
   public kindLabel(kind: Holiday['kind']): string {
     return this.kindLabels[kind];
   }
