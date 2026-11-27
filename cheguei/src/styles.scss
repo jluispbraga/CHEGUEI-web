@@ -758,3 +758,20 @@ td.mat-column-actions.mat-mdc-table-sticky,
 th.mat-column-actions.mat-mdc-table-sticky {
   background-color: var(--color-background) !important;
 }
+
+// Toasts (MatSnackBar via ToastService): cores com contraste >= 4.5:1 com texto branco (WCAG AA)
+.mat-mdc-snack-bar-container.toast {
+  --mat-snack-bar-container-color: #1f2937;
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+
+  &.toast-success { --mat-snack-bar-container-color: #1b7f3b; }
+  &.toast-error { --mat-snack-bar-container-color: #b91c1c; }
+  &.toast-warning { --mat-snack-bar-container-color: #b45309; }
+
+  // O estilo global de <button> pinta todos os botões de azul; a ação "Fechar" é um botão de texto.
+  button {
+    background-color: transparent !important;
+    color: var(--mat-snack-bar-button-color) !important;
+  }
+}
