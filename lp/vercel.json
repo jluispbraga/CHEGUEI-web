@@ -1,6 +1,0 @@
-{
-  "cleanUrls": false,
-  "rewrites": [
-    { "source": "/api/public/lead/", "destination": "https://cheguei-api.onrender.com/api/public/lead/" }
-  ]
-}
