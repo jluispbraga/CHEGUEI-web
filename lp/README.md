@@ -22,3 +22,4 @@ Abra http://localhost:8080. Sem Docker, rode `python -m http.server 8080` dentro
 - Confirmar e-mail de contato (`contato@cheguei.agr.br` é provisório) e logo definitivo.
 - Revisão jurídica de Privacidade/Termos. A LP não afirma conformidade com a Portaria MTP 671/2021.
 - Compose (FEAT-101): serviço `lp` e `DOMAINS: 'cheguei.agr.br -> http://lp:80, www.cheguei.agr.br => https://cheguei.agr.br'`.
+

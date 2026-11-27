@@ -57,3 +57,6 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Build com a URL da API
+`API_URL=https://<endereco-da-api> npm run build` grava o endereço em `src/enviroment.ts` (script `scripts/set-api-url.mjs`) antes de compilar. Sirva `dist/cheguei/browser` em qualquer servidor web, com fallback das rotas para `index.html`. Sem `API_URL`, vale o endereço padrão do arquivo.
